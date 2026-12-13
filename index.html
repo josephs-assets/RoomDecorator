@@ -23,7 +23,7 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 <nav><div class="brand">Room Decorator</div><div class="by">User guide · by Joseph's</div><ul><li><a href="#contents">Contents</a></li><li><a href="#quick-start-5-minutes">Quick start (5 minutes)</a></li><li><a href="#controls">Controls</a></li><li><a href="#add-it-to-your-own-level">Add it to your own level</a></li><li><a href="#your-own-meshes">Your own meshes</a></li><li><a href="#features">Features</a></li><li><a href="#game-hooks-money-unlocks-limits-build-zones">Game hooks: money, unlocks, limits, build zones</a></li><li><a href="#multiplayer">Multiplayer</a></li><li><a href="#theming-the-catalog-bar">Theming the catalog bar</a></li><li><a href="#faq">FAQ</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#settings-reference">Settings reference</a></li><li><a href="#blueprint-api-reference">Blueprint API reference</a></li><li><a href="#whats-included-credits">What's included, credits</a></li></ul>
 <a class="support" href="https://go.josephs-assets.workers.dev/rd-support/docs">Support request</a></nav>
 <main><h1 id="room-decorator-user-guide">Room Decorator – User Guide</h1>
-<p><strong>Furniture &amp; Decor Placement System for Unreal Engine 5.3 – 5.8</strong> · Windows · C++ code plugin, works in Blueprint-only projects · no code needed</p>
+<p><strong>Furniture &amp; Decor Placement System for Unreal Engine 5.3 – 5.9</strong> · Windows · C++ code plugin, works in Blueprint-only projects · no code needed</p>
 <p>Room Decorator adds a runtime decorating mode to your game. Players open a catalog, place furniture with a hologram and live distance guides, paint walls and floors, furnish a room in one click, restyle it, colour each part of a piece, and undo any step. It works in multiplayer, saves and loads the whole room, and reads your own meshes. Everything runs from one actor, <strong>RD Decor Control</strong>, set up in the Details panel.</p>
 <p>Support: <strong><a href="https://go.josephs-assets.workers.dev/rd-support/docs">open a support request</a></strong> (include your engine version, what you did, and the Output Log lines).</p>
 <hr />
@@ -45,7 +45,7 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 </ol>
 <hr />
 <h2 id="quick-start-5-minutes">Quick start (5 minutes)</h2>
-<p><strong>Requires:</strong> Unreal Engine 5.3 to 5.8 · Windows · the engine's <strong>Niagara</strong> plugin (on by default in new projects).</p>
+<p><strong>Requires:</strong> Unreal Engine 5.3 to 5.9 · Windows · the engine's <strong>Niagara</strong> plugin (on by default in new projects).</p>
 <ol>
 <li><strong>Enable the plugin.</strong> <strong>Edit &gt; Plugins</strong>, search <strong>Room Decorator</strong>, tick it, restart the editor.</li>
 <li><strong>Open the demo map.</strong> In the Content Browser open <strong>Settings &gt; Show Plugin Content</strong>, then <strong>Room Decorator Content &gt; Demo &gt; Maps &gt; RD_CozyApartment</strong>.</li>
@@ -527,7 +527,7 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 <p><strong>Gamepad or VR?</strong> Not included. The built-in controls are mouse and keyboard, and the catalog bar is a mouse UI. Every key field accepts any Unreal key, and <strong>Set Aim Override</strong> plus the Blueprint nodes let you wire your own gamepad or VR input.</p>
 <p><strong>Does it work with my furniture?</strong> Yes: any Static Mesh with simple collision. Use <strong>Add From Folder</strong> (<a href="#your-own-meshes">Your own meshes</a>).</p>
 <p><strong>Multiplayer?</strong> Yes, server-authoritative with per-player undo and late join (<a href="#multiplayer">Multiplayer</a>).</p>
-<p><strong>Which engines and platforms?</strong> Unreal Engine 5.3 to 5.8, Windows.</p>
+<p><strong>Which engines and platforms?</strong> Unreal Engine 5.3 to 5.9, Windows.</p>
 <p><strong>Do I need Lumen?</strong> No. The demo apartment is lit for Lumen; without it everything works with flatter indoor light.</p>
 <p><strong>Can I use my own save system?</strong> Yes: <strong>Get Placed Items</strong> and <strong>Get Applied Finishes</strong> return the room as records; <strong>Place Item</strong>, <strong>Apply Finish</strong> and <strong>Clear Layout</strong> rebuild it.</p>
 <hr />
@@ -3012,6 +3012,6 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 </tr>
 </tbody>
 </table>
-<p>Credits: catalog font <strong>Nunito</strong> (SIL Open Font License), icons <strong>Lucide</strong> (ISC license), CC0 scan textures. License texts: <code>Plugins/RoomDecorator/Docs/ThirdParty/</code>.</p>
+<p>Credits: catalog font <strong>Nunito</strong> (SIL Open Font License), icons <strong>Lucide</strong> (ISC license); CC0 scan detail and sky images from <strong>Poly Haven</strong> and <strong>ambientCG</strong>, CC0 sounds from <strong>Kenney</strong>. Full list and license texts: <code>Plugins/RoomDecorator/Docs/ThirdParty/</code>.</p>
 <p>Room Decorator by Joseph's · <a href="https://go.josephs-assets.workers.dev/rd-support/docs">support</a> · <a href="https://josephs-assets.github.io/RoomDecorator/">documentation</a></p>
 <p style="color:#9a8f86;font-size:.9em;margin-top:3em">Documentation by Joseph's.</p></main></body></html>
