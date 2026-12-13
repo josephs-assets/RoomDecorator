@@ -1,25 +1,3017 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room Decorator - Documentation</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Decorator - User Guide</title><meta name="description" content="Room Decorator for Unreal Engine: setup, controls, your own meshes, game hooks, multiplayer, Blueprint API.">
 <style>
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;margin:48px auto;padding:0 20px;color:#2f2a26;background:#fbf8f3;line-height:1.55}
-h1{font-size:1.9em;margin-bottom:.2em}
-.sub{color:#7a6f66;margin-top:0}
-a{color:#b5643f}
-.box{background:#fff;border:1px solid #eadfd3;border-radius:14px;padding:18px 22px;margin:22px 0}
-</style>
-</head>
-<body>
-<h1>Room Decorator</h1>
-<p class="sub">Furniture &amp; Decor Placement System for Unreal Engine</p>
-<p>A runtime room-decorating mode for your game: catalog, hologram placement with live distance guides, paint and floor finishes, room restyle, Auto Furnish, runtime undo/redo, multiplayer. No code needed.</p>
-<div class="box">
-<p><b>The full guide is being written and will be published here with the release.</b></p>
-<p>Questions or problems: <a href="https://github.com/josephs-assets/RoomDecorator/issues">open an issue</a> with your engine version, what you did, and the Output Log lines.</p>
-</div>
-<p style="color:#9a8f86;font-size:.9em">Documentation by Joseph's.</p>
-</body>
-</html>
+:root{--bg:#fbf8f3;--ink:#2f2a26;--mute:#7a6f66;--line:#eadfd3;--accent:#b5643f;--card:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px}
+nav{position:fixed;top:0;left:0;bottom:0;width:260px;overflow-y:auto;padding:28px 18px;border-right:1px solid var(--line);background:#f6f0e7}
+nav .brand{font-weight:700;font-size:1.15em;margin-bottom:2px}nav .by{color:var(--mute);font-size:.85em;margin-bottom:18px}
+nav ul{list-style:none;margin:0;padding:0}nav li a{display:block;padding:5px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.93em}
+nav li a:hover{background:#ece2d5}nav .support{margin-top:18px;display:block;padding:8px 10px;border-radius:10px;background:var(--accent);color:#fff;text-align:center;text-decoration:none;font-weight:600}
+main{margin-left:260px;padding:36px 48px 80px;max-width:1080px}
+h1{font-size:2.1em;margin:.2em 0 .3em}h2{margin-top:2.2em;padding-top:.4em;border-top:1px solid var(--line)}h3{margin-top:1.8em}h4{margin-top:1.4em}
+a{color:var(--accent)}hr{display:none}
+img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block;margin:14px 0 4px}
+p>em:only-child{display:block;color:var(--mute);font-size:.92em;margin-top:-4px}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:.92em;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:#f3ebe0}
+code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
+.pending{border:2px dashed #c9a98f;border-radius:12px;padding:26px 18px;margin:14px 0;color:#8a6a55;background:#fff8f0;text-align:center;font-size:.95em}
+@media (max-width:900px){nav{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{margin-left:0;padding:24px 18px}}
+</style></head><body>
+<nav><div class="brand">Room Decorator</div><div class="by">User guide · by Joseph's</div><ul><li><a href="#contents">Contents</a></li><li><a href="#quick-start-5-minutes">Quick start (5 minutes)</a></li><li><a href="#controls">Controls</a></li><li><a href="#add-it-to-your-own-level">Add it to your own level</a></li><li><a href="#your-own-meshes">Your own meshes</a></li><li><a href="#features">Features</a></li><li><a href="#game-hooks-money-unlocks-limits-build-zones">Game hooks: money, unlocks, limits, build zones</a></li><li><a href="#multiplayer">Multiplayer</a></li><li><a href="#theming-the-catalog-bar">Theming the catalog bar</a></li><li><a href="#faq">FAQ</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#settings-reference">Settings reference</a></li><li><a href="#blueprint-api-reference">Blueprint API reference</a></li><li><a href="#whats-included-credits">What's included, credits</a></li></ul>
+<a class="support" href="https://go.josephs-assets.workers.dev/rd-support/docs">Support request</a></nav>
+<main><h1 id="room-decorator-user-guide">Room Decorator – User Guide</h1>
+<p><strong>Furniture &amp; Decor Placement System for Unreal Engine 5.3 – 5.8</strong> · Windows · C++ code plugin, works in Blueprint-only projects · no code needed</p>
+<p>Room Decorator adds a runtime decorating mode to your game. Players open a catalog, place furniture with a hologram and live distance guides, paint walls and floors, furnish a room in one click, restyle it, colour each part of a piece, and undo any step. It works in multiplayer, saves and loads the whole room, and reads your own meshes. Everything runs from one actor, <strong>RD Decor Control</strong>, set up in the Details panel.</p>
+<p>Support: <strong><a href="https://go.josephs-assets.workers.dev/rd-support/docs">open a support request</a></strong> (include your engine version, what you did, and the Output Log lines).</p>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#quick-start-5-minutes">Quick start (5 minutes)</a></li>
+<li><a href="#controls">Controls</a></li>
+<li><a href="#add-it-to-your-own-level">Add it to your own level</a></li>
+<li><a href="#your-own-meshes">Your own meshes</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#game-hooks-money-unlocks-limits-build-zones">Game hooks: money, unlocks, limits, build zones</a></li>
+<li><a href="#multiplayer">Multiplayer</a></li>
+<li><a href="#theming-the-catalog-bar">Theming the catalog bar</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#settings-reference">Settings reference</a></li>
+<li><a href="#blueprint-api-reference">Blueprint API reference</a></li>
+<li><a href="#whats-included-credits">What's included, credits</a></li>
+</ol>
+<hr />
+<h2 id="quick-start-5-minutes">Quick start (5 minutes)</h2>
+<p><strong>Requires:</strong> Unreal Engine 5.3 to 5.8 · Windows · the engine's <strong>Niagara</strong> plugin (on by default in new projects).</p>
+<ol>
+<li><strong>Enable the plugin.</strong> <strong>Edit &gt; Plugins</strong>, search <strong>Room Decorator</strong>, tick it, restart the editor.</li>
+<li><strong>Open the demo map.</strong> In the Content Browser open <strong>Settings &gt; Show Plugin Content</strong>, then <strong>Room Decorator Content &gt; Demo &gt; Maps &gt; RD_CozyApartment</strong>.</li>
+</ol>
+<p></p>
+<ol start="3">
+<li><strong>Press Play.</strong> The catalog bar opens at the bottom. Click a card, move the mouse over the floor, click to place. Right-click cancels.</li>
+</ol>
+<p><img alt="The demo apartment at Play: catalog bar open on All" src="img/demo_overview.jpg" /></p>
+<p><em>The demo: a furnished apartment (living room, bedroom, dining nook) in a garden, with the cozy furniture set, day to night and lamps.</em></p>
+<p>Then try these in the demo: the <strong>Paint &amp; Floors</strong> tab, the <strong>Auto Furnish</strong> buttons under the cards, the <strong>Restyle</strong> tab (Modern / Cottage), <strong>Ctrl+Z</strong>, <strong>C</strong> for first person and <strong>P</strong> for photo mode.</p>
+<hr />
+<h2 id="controls">Controls</h2>
+<p>These are the defaults. Every key is a field under <strong>5 Input</strong> on RD Decor Control (camera keys on RD Build Camera), and each accepts any Unreal key. The catalog bar shows the main keys in its hint line.</p>
+<table>
+<thead>
+<tr>
+<th>Do this</th>
+<th>Keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open / close the catalog</td>
+<td><strong>Tab</strong></td>
+</tr>
+<tr>
+<td>Place · cancel</td>
+<td><strong>Left click</strong> · <strong>Right click</strong></td>
+</tr>
+<tr>
+<td>Turn</td>
+<td><strong>Q / E</strong> or the <strong>mouse wheel</strong> (45° per key, 15° per wheel notch) · <strong>R</strong> steps through turn sizes</td>
+</tr>
+<tr>
+<td>Scale · height · mirror</td>
+<td><strong>[ / ]</strong> · <strong>PgUp / PgDn</strong> or <strong>Ctrl + wheel</strong> · <strong>M</strong></td>
+</tr>
+<tr>
+<td>Next colour</td>
+<td><strong>V</strong> (or click a swatch under the cards)</td>
+</tr>
+<tr>
+<td>Keep placing the same item</td>
+<td>hold <strong>Shift</strong> when you click</td>
+</tr>
+<tr>
+<td>Grid · free placement · sandbox</td>
+<td><strong>G</strong> (Shift+G: next grid size) · hold <strong>Alt</strong> (off the grid, 1° turns) · <strong>O</strong> (items may overlap)</td>
+</tr>
+<tr>
+<td>Pick up / put down a placed item</td>
+<td><strong>Left click</strong> on it</td>
+</tr>
+<tr>
+<td>Remove · copy · eyedropper</td>
+<td><strong>Delete</strong> · <strong>Ctrl+D</strong> · <strong>I</strong> (copies the item's look, or the finish of a painted wall)</td>
+</tr>
+<tr>
+<td>Select several</td>
+<td><strong>Ctrl + click</strong>, then click one to move the group, <strong>Q / E</strong> to turn it, <strong>Delete</strong> to remove it</td>
+</tr>
+<tr>
+<td>Lock an item · switch a lamp</td>
+<td><strong>L</strong> · <strong>T</strong></td>
+</tr>
+<tr>
+<td>Paint</td>
+<td>pick a finish, hover to preview, <strong>left click</strong> paints; <strong>Shift + click</strong> paints every surface with the same finish</td>
+</tr>
+<tr>
+<td>Undo · redo</td>
+<td><strong>Ctrl+Z</strong> · <strong>Ctrl+Y</strong> (or Ctrl+Shift+Z)</td>
+</tr>
+<tr>
+<td>Photo mode</td>
+<td><strong>P</strong> · <strong>Space</strong> takes a photo · <strong>= / -</strong> zoom · <strong>P</strong> or <strong>Esc</strong> leaves</td>
+</tr>
+<tr>
+<td>Camera (build view)</td>
+<td><strong>right- or middle-drag</strong> orbit · <strong>W A S D</strong> / arrows pan · <strong>wheel</strong> zoom · <strong>F</strong> reset</td>
+</tr>
+<tr>
+<td>First person</td>
+<td><strong>C</strong> switches build view ↔ first person (W A S D walk, crosshair aims)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="add-it-to-your-own-level">Add it to your own level</h2>
+<h3 id="1-the-control-actor">1. The control actor</h3>
+<p>Search <strong>RD Decor Control</strong> in the Place Actors panel and drag it into your level (where it stands does not matter). In its Details panel, under <strong>1 Catalog</strong>, pick a catalog. Start with the demo's <strong>DA_RD_Cozy</strong>, then make your own (<a href="#your-own-meshes">Your own meshes</a>).</p>
+<p></p>
+<p>Press Play: the catalog bar appears and items can be placed. All settings are grouped <strong>1 Catalog</strong> to <strong>14 Show</strong> (<a href="#settings-reference">Settings reference</a>).</p>
+<h3 id="2-the-camera">2. The camera</h3>
+<ul>
+<li><strong>RD Build Camera</strong> (recommended for decorating): place one and set its <strong>Auto Possess Player</strong> to <strong>Player 0</strong>, as the demo does. It gives the orbit/pan/zoom build view with walls that cut away, and <strong>C</strong> switches to a first-person walk.</li>
+<li><strong>Your own pawn</strong> works too: set <strong>2 Placement &gt; Aim Mode</strong> to <strong>Mouse Cursor</strong> (top-down, third person) or <strong>Screen Center</strong> (first person, aim with the crosshair).</li>
+</ul>
+<h3 id="3-make-the-room-readable">3. Make the room readable</h3>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Floors, walls, ceilings</td>
+<td>They need collision on the <strong>Visibility</strong> channel (the default for static meshes). Auto Furnish and Restyle find the room from the floor and walls around the player (or around the build camera's focus)</td>
+</tr>
+<tr>
+<td>Walls that cut away in build view</td>
+<td>Tag wall actors (or components) <strong>RD.Cutaway</strong>, ceilings <strong>RD.Ceiling</strong>. They keep their shadows and bounce light</td>
+</tr>
+<tr>
+<td>Doors and windows kept clear</td>
+<td>Open and recessed openings are found by themselves. Tag a door or window that sits flush with the wall <strong>RD.Opening</strong></td>
+</tr>
+<tr>
+<td>Paintable surfaces</td>
+<td>The material slot named <strong>Paint</strong> (walls), <strong>Floor</strong> and <strong>Ceiling</strong> gets the finish (names under <strong>9 Finishes</strong>). UVs at 1 unit = 1 m show finishes at real scale</td>
+</tr>
+</tbody>
+</table>
+<p>The included <strong>room shell kit</strong> (<code>Demo/Cozy/Shell</code>: walls, doors, windows, floor, ceiling) is already set up this way.</p>
+<h3 id="4-optional-actors">4. Optional actors</h3>
+<table>
+<thead>
+<tr>
+<th>Actor</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RD Time Of Day</strong></td>
+<td>Day to night: drives the directional light, sky light, backdrop and ground by hour, switches lamps on at dusk, and puts a clock with Morning / Noon / Evening / Night on the catalog bar</td>
+</tr>
+<tr>
+<td><strong>RD Build Zone</strong></td>
+<td>Build areas: when at least one exists, items can only be placed inside one (optionally only some categories)</td>
+</tr>
+<tr>
+<td><strong>RD Placed Item</strong></td>
+<td>Pre-furnished pieces: drag one in, pick its <strong>Catalog</strong> and <strong>Item</strong>. Players can move them in game (or <strong>12 Rules &gt; Lock Pre-Furnished</strong> keeps them in place)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="your-own-meshes">Your own meshes</h2>
+<p>A catalog is an <strong>RD Catalog</strong> Data Asset (Content Browser &gt; right-click &gt; <strong>Miscellaneous &gt; Data Asset &gt; RD Catalog</strong>). You can fill it by hand (one entry per item, only <strong>Mesh</strong> is required) or from a folder in one click.</p>
+<h3 id="import">Import</h3>
+<p>When you import a model made of several parts, tick <strong>Combine Static Meshes</strong> in the import dialog. Otherwise every part becomes its own item (Add From Folder warns you and names the file).</p>
+<h3 id="add-from-folder">Add From Folder</h3>
+<ol>
+<li>Put your Static Meshes (and lamp Blueprints) in one folder, sub-folders allowed.</li>
+<li>Open your RD Catalog, set <strong>Add From Folder &gt; Source Folder</strong>, press <strong>Add From Folder</strong>.</li>
+</ol>
+<p></p>
+<p></p>
+<p>Every new mesh becomes an item with an icon. What it guesses:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Guess</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Id, Display Name</td>
+<td>Id = asset name. Name = spaced, without type prefix and trailing tags (<code>SM_Sofa_01_2k</code> → "Sofa")</td>
+</tr>
+<tr>
+<td>Category (catalog tab)</td>
+<td>The sub-folder's name; for meshes right in Source Folder, the name rules below; else the folder's name</td>
+</tr>
+<tr>
+<td>Allowed Surfaces</td>
+<td>From the mesh bounds: hangs below its pivot = Ceiling · shallow with its back on the pivot plane = Wall · under 3 cm high with at least a 60 x 40 cm footprint = Floor Covering (rug) · else Floor, plus On Furniture for pieces up to 45 cm</td>
+</tr>
+<tr>
+<td>Mesh Front</td>
+<td>The side away from a back on the pivot plane, else the front the folder's wall items share, else +X</td>
+</tr>
+<tr>
+<td>Auto Role, Back To Wall</td>
+<td>From the name rules (sofa = Anchor, shelf = Along Wall...); Anchor and Along Wall turn on Back To Wall</td>
+</tr>
+<tr>
+<td>Actor Class</td>
+<td>A Blueprint in the folder becomes the item's Actor Class (BP_Lamp + SM_Lamp = one item)</td>
+</tr>
+</tbody>
+</table>
+<p>Items already in the catalog are never added twice. <strong>Refresh Items</strong> later removes items whose asset was deleted and adds what is new; your edits stay. Undo with Ctrl+Z.</p>
+<p>On 15 third-party CC0 scans (other artists' models, imported unmodified) the guesses were right for 15 of 15 on category, surfaces, front, Auto Role, Back To Wall and name. Placement, snapping, paint, Auto Furnish and undo then worked with no other setup; Restyle needs a Style and Style Group on the items, per-part colour needs <strong>Make Parts Tintable</strong>.</p>
+<p><img alt="Third-party CC0 scans as catalog cards and placed in a room" src="img/own_meshes_room.jpg" /></p>
+<p><em>Third-party meshes in the catalog bar and in the room, next to the included finishes.</em></p>
+<h3 id="name-rules">Name rules</h3>
+<p><strong>Project Settings &gt; Plugins &gt; Room Decorator &gt; Guess Rules</strong>: keywords → Category, Auto Role and (optionally) surfaces. Checked at the name's last matching word ("light_oak_table" is a table), so put longer keywords first ("wall lamp" before "lamp"). <strong>Reset to default</strong> brings back the stock table.</p>
+<p></p>
+<h3 id="three-more-buttons-on-the-catalog">Three more buttons on the catalog</h3>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Add Default Finishes</strong></td>
+<td>A new catalog has no paints or floors. This adds the plugin's 6 wall paints, 2 ceiling paints and 3 floors and names the tab "Paint &amp; Floors". Finishes already there are kept</td>
+</tr>
+<tr>
+<td><strong>Make Parts Tintable</strong></td>
+<td>Imported materials usually have no colour parameter, so colour swatches would change nothing. This gives every item without Parts one Part per opaque material slot, with an Original swatch and five colours, on a tintable copy of the slot's textures (<code>MI_RD_Tint_&lt;material&gt;</code> next to the mesh). Your mesh and materials are not changed; glass and other translucent or masked slots are skipped</td>
+</tr>
+<tr>
+<td><strong>Generate Icons</strong></td>
+<td>Re-renders the icons the catalog made (after you changed Mesh Front or the mesh). Icons you set yourself are kept</td>
+</tr>
+</tbody>
+</table>
+<h3 id="check-each-item">Check each item</h3>
+<p>Open the items and check what a guess cannot know:</p>
+<ul>
+<li><strong>Price</strong> (if you use money), <strong>Max Count</strong>, <strong>Locked By Default</strong>.</li>
+<li><strong>Style</strong> + <strong>Style Group</strong> for Restyle: items of one Style Group are siblings ("Sofa" in Cottage ↔ "Sofa" in Modern).</li>
+<li><strong>Auto Role</strong> for Auto Furnish, and the catalog's <strong>Room Sets</strong> (one button each; empty = every item with an Auto Role).</li>
+<li><strong>Parts</strong> for per-part colours (one material slot each, with swatches).</li>
+<li><strong>Actor Class</strong> for lamps: a Blueprint child of <strong>RD Placed Item</strong> with a light inside (the demo's <code>BP_Cozy_*</code> lamps).</li>
+</ul>
+<p><img alt="Auto Furnish with the third-party set" src="img/own_meshes_furnish.jpg" /></p>
+<p><em>Auto Furnish with only Auto Roles set on third-party meshes.</em></p>
+<h3 id="item-fields">Item fields</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Id · Display Name · Category</td>
+<td>Unique name (Blueprints, save files) · name on the card · catalog tab</td>
+</tr>
+<tr>
+<td>Mesh</td>
+<td>Previewed, fit-checked and placed. Its <strong>simple collision</strong> is used for the fit check</td>
+</tr>
+<tr>
+<td>Actor Class</td>
+<td>Spawn this actor instead of a plain mesh (best: a Blueprint child of RD Placed Item)</td>
+</tr>
+<tr>
+<td>Mesh Front</td>
+<td>Which way the mesh's front points (+X, -X, +Y, -Y). Wall items hang with their back on the wall</td>
+</tr>
+<tr>
+<td>Max Count · Price · Locked By Default</td>
+<td>Game hooks (<a href="#game-hooks-money-unlocks-limits-build-zones">below</a>)</td>
+</tr>
+<tr>
+<td>Icon</td>
+<td>Catalog picture (made for you)</td>
+</tr>
+<tr>
+<td>Allowed Surfaces</td>
+<td>Floor, Wall, Ceiling, On Furniture</td>
+</tr>
+<tr>
+<td>Align To Neighbors · Back To Wall · Floor Covering</td>
+<td>Line up with nearby items · turn the back to a near wall (sofas, beds) · rug: furniture stands on it, it slides under them</td>
+</tr>
+<tr>
+<td>Allow Scaling · Min / Max Scale</td>
+<td>Uniform scale limits (0.5 to 2 by default)</td>
+</tr>
+<tr>
+<td>Variants</td>
+<td>Colour / material options for the whole item (V key, swatches)</td>
+</tr>
+<tr>
+<td>Auto Role</td>
+<td>Anchor, In Front, Beside, Under, Along Wall, Corner, On Top, Wall Art, Ceiling, or None</td>
+</tr>
+<tr>
+<td>Parts</td>
+<td>Per-part colours: material slot + swatches</td>
+</tr>
+<tr>
+<td>Style · Style Group</td>
+<td>Restyle: the style it belongs to, and its sibling group</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="features">Features</h2>
+<h3 id="placement-hologram-and-cm-guides">Placement: hologram and cm guides</h3>
+<p><img alt="Armchair hologram with live cm guides to the walls" src="img/hologram_guides.jpg" /></p>
+<p>The item follows the aim as a hologram: blue when it fits, red with a reason when it does not ("Blocked by Sofa", "Nothing to place on"). Live lines show the gap in cm to the nearest wall or item on each side. Items snap to floors, walls, ceilings and the tops of other furniture, line up with neighbours, and sofas and beds turn their back to the wall. Landing plays a small bounce, a ring and a dust puff.</p>
+<p>Settings: <strong>2 Placement</strong>, <strong>3 Snapping</strong>, <strong>4 Fit Check</strong>, <strong>8 Feel</strong>, <strong>11 Grid &amp; Precision</strong>.</p>
+<h3 id="catalog-bar">Catalog bar</h3>
+<p><img alt="Catalog with search typed and filtered cards" src="img/catalog_search.jpg" /></p>
+<p>Tabs per category, <strong>search</strong> as you type, a <strong>star</strong> on each card for Favourites, a <strong>Recent</strong> tab (both kept for each player between sessions), swatches and the part row while placing, Auto Furnish, Save / Load and the clock in the bottom row. On narrow screens the tabs turn into icons; no tab hides behind a scroll.</p>
+<p><img alt="Narrow window: icon tabs" src="img/catalog_narrow.jpg" /></p>
+<h3 id="paint-floors">Paint &amp; Floors</h3>
+<p><img alt="A paint wave rolling across the wall" src="img/paint_wave.jpg" /></p>
+<p>Pick a finish in the <strong>Paint &amp; Floors</strong> tab (chips filter Wall Paint / Ceiling Paint / Flooring). Hovering shows a swatch under the cursor; a click floods the surface with a rolling wave. <strong>Shift + click</strong> paints every surface that has the same finish. Undoable and saved. The demo has 11 finishes. Your own finishes animate when their material is an instance of <code>M_RD_Finish</code> (others swap at once). Settings: <strong>9 Finishes</strong>.</p>
+<h3 id="auto-furnish">Auto Furnish</h3>
+<p><img alt="Auto Furnish: the dining nook fills itself" src="img/auto_furnish.jpg" /></p>
+<p>The buttons under the cards (<strong>Living Room / Bedroom / Dining Nook</strong> in the demo) fill the room the player is in: the anchor against the longest free wall, pieces in front and beside it, rugs under, shelves along walls, plants in corners, decor on tops, art on the wall, a pendant above. Doors stay clear, nothing overlaps, every press gives a new layout, one undo step. Settings: <strong>10 Auto Furnish</strong> (stagger, gap, door clearance).</p>
+<h3 id="restyle">Restyle</h3>
+<p><img alt="Before: Cottage, after: Modern" src="img/restyle.jpg" /></p>
+<p>The <strong>Restyle</strong> tab lists every Style in the catalog. A click swaps each piece in the room for its sibling in that style, in place (same spot, turn and colour; a piece that does not fit is nudged or turned, else kept). Decor on top follows the new top. One undo step.</p>
+<h3 id="per-part-colours">Per-part colours</h3>
+<p><img alt="The part row: upholstery and pillow swatches" src="img/part_colours.jpg" /></p>
+<p>Items with <strong>Parts</strong> show a part row while placed or picked up (Upholstery, Pillow, Frame...), each part with its own swatches. Saved, undoable, replicated.</p>
+<h3 id="undo-redo">Undo / redo</h3>
+<p><img alt="Furnished, painted, restyled: Ctrl+Z steps back" src="img/undo_redo.jpg" /></p>
+<p><strong>Ctrl+Z / Ctrl+Y</strong> for placing, moving, removing, recolouring, painting, Restyle, Auto Furnish, locks and lamps. 100 steps (<strong>6 Save &amp; Undo &gt; Max Undo Steps</strong>).</p>
+<h3 id="editing-placed-items">Editing placed items</h3>
+<p>Click an item to pick it up and move it. <strong>Delete</strong> removes it, <strong>Ctrl+D</strong> places a copy (same colour, parts, height, mirror), <strong>I</strong> picks up its look. <strong>Ctrl + click</strong> selects several: they move together with their spacing kept and turn around their centre. <strong>L</strong> locks an item (no pick up, move, delete or restyle) when <strong>12 Rules &gt; Players Can Lock</strong> is on.</p>
+<h3 id="cutaway-build-view-and-first-person">Cutaway build view and first person</h3>
+<p><img alt="Build view with the front walls cut away, and first-person walk" src="img/cutaway_first_person.jpg" /></p>
+<p>With <strong>RD Build Camera</strong> the walls between camera and room fade (walls tagged RD.Cutaway; wall art hides with its wall), ceilings hide while orbiting, and <strong>C</strong> switches to a first-person walk that stops at walls. <strong>F</strong> resets the view.</p>
+<h3 id="day-to-night-and-lamps">Day to night and lamps</h3>
+<p><img alt="Night: lamps on, warm windows" src="img/day_night.jpg" /></p>
+<p>With <strong>RD Time Of Day</strong> the clock pill on the catalog bar has a 0–24 h slider and Morning / Noon / Evening / Night buttons. Lamps (placed items with light components) switch on at dusk (18:00 to 07:00 by default); hover a lamp and press <strong>T</strong> to switch it. The time is saved with the layout.</p>
+<h3 id="photo-mode">Photo mode</h3>
+<p><img alt="Photo mode: UI hidden, Photo saved toast" src="img/photo_mode.jpg" /></p>
+<p><strong>P</strong> hides every Room Decorator interface, <strong>= / -</strong> zoom, <strong>Space</strong> saves a PNG to <code>Saved/Screenshots/RoomDecor/</code> (with soft depth of field), <strong>P</strong> or <strong>Esc</strong> leaves. Settings: <strong>14 Show</strong>.</p>
+<h3 id="save-and-load">Save and load</h3>
+<p>The <strong>Save / Load</strong> buttons on the catalog bar save the whole room to <strong>6 Save &amp; Undo &gt; Save Slot</strong>: items, colours, parts, paint, locks, lamps, money, unlocks and the time of day. <strong>Load On Begin Play</strong> restores it at start. In Blueprint: <strong>Save Layout</strong> / <strong>Load Layout</strong> (any slot name), <strong>Clear Layout</strong>. Games with their own save menu turn the buttons off (<strong>Show Save Load</strong> on the catalog widget).</p>
+<hr />
+<h2 id="game-hooks-money-unlocks-limits-build-zones">Game hooks: money, unlocks, limits, build zones</h2>
+<p><img alt="Prices on the cards, a card the wallet can't pay, Not enough money" src="img/game_hooks.jpg" /></p>
+<p>All of these are Details-panel settings; Blueprint is only needed to give money or unlock items from your own game logic.</p>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Set it up</th>
+<th>Blueprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Money</strong></td>
+<td><strong>13 Economy &gt; Budget</strong> (starting money; -1 = no money). Each catalog item's <strong>Price</strong>. <strong>Refund Ratio</strong> (paid back on remove), <strong>Currency Symbol</strong>. One wallet shared by all players; Restyle charges the price difference; undo pays back exactly</td>
+<td><strong>Add Money</strong>, <strong>Set Money</strong>, <strong>Can Afford</strong>, <strong>Get Item Price</strong>, event <strong>On Money Changed</strong></td>
+</tr>
+<tr>
+<td><strong>Locked items</strong></td>
+<td>Tick <strong>Locked By Default</strong> on a catalog item: the card is greyed with a lock until it is unlocked. Unlocks are saved with the layout</td>
+<td><strong>Unlock Item</strong>, <strong>Lock Item</strong>, <strong>Is Item Unlocked</strong></td>
+</tr>
+<tr>
+<td><strong>Item limit</strong></td>
+<td><strong>12 Rules &gt; Max Items</strong> (the bar shows "12 / 50"), per item <strong>Max Count</strong></td>
+<td><strong>Can Place More</strong>, <strong>Get Item Count</strong></td>
+</tr>
+<tr>
+<td><strong>Build zones</strong></td>
+<td>Place <strong>RD Build Zone</strong> actors over the allowed area; <strong>Allowed Categories</strong> limits what goes where</td>
+<td><strong>Is In Build Area</strong></td>
+</tr>
+<tr>
+<td><strong>Locked placed items</strong></td>
+<td><strong>12 Rules &gt; Players Can Lock</strong>, <strong>Lock Pre-Furnished</strong></td>
+<td><strong>Set Item Locked</strong>, <strong>Is Item Locked</strong></td>
+</tr>
+</tbody>
+</table>
+<p>When a click is refused, the toast says why and the item stays in hand:</p>
+<table>
+<thead>
+<tr>
+<th>Refusal</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not enough money</td>
+<td>Price higher than the wallet</td>
+</tr>
+<tr>
+<td>Not unlocked yet</td>
+<td>Locked By Default item that was not unlocked</td>
+</tr>
+<tr>
+<td>Item limit reached</td>
+<td>Max Items or the item's Max Count reached</td>
+</tr>
+<tr>
+<td>Outside the build area</td>
+<td>Build zones exist and none holds the spot (or allows the category)</td>
+</tr>
+<tr>
+<td>Locked</td>
+<td>A locked placed item was clicked, moved or deleted</td>
+</tr>
+<tr>
+<td>Blocked / Nothing to place on / Surface not allowed</td>
+<td>The spot itself (shown on the hologram)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="blueprint-recipes">Blueprint recipes</h3>
+<p>Get the control with <strong>Get Actor Of Class</strong> (RD Decor Control). Every node is in the category <strong>Room Decorator</strong>.</p>
+<ul>
+<li><strong>Reward the player:</strong> your quest event → <strong>Add Money</strong> (Amount 200). The wallet pill and card prices update on every machine.</li>
+<li><strong>Unlock a piece:</strong> your event → <strong>Unlock Item</strong> (Item Id = the catalog Id, e.g. the item's asset name).</li>
+<li><strong>Your own button starts placing:</strong> button <strong>On Clicked</strong> → <strong>Start Placing</strong> (Item Id).</li>
+<li><strong>Your own input:</strong> untick <strong>5 Input &gt; Use Built-In Input</strong>, then call <strong>Start Placing</strong>, <strong>Confirm Placing</strong>, <strong>Cancel Placing</strong>, <strong>Rotate Preview</strong>, <strong>Undo</strong>... from your input. <strong>Set Aim Override</strong> aims along any ray (gamepad cursor, VR controller).</li>
+<li><strong>React to the player:</strong> bind <strong>On Item Placed / Removed / Changed</strong>, <strong>On Finish Changed</strong>, <strong>On Room Restyled</strong>, <strong>On Preview Updated</strong>, <strong>On Photo Taken</strong>.</li>
+</ul>
+<hr />
+<h2 id="multiplayer">Multiplayer</h2>
+<p><img alt="Listen server and client: each player's own hologram, per-player undo" src="img/multiplayer.jpg" /></p>
+<p>Nothing to set up: listen or dedicated server.</p>
+<ul>
+<li><strong>Server-authoritative.</strong> The server owns the layout; every client sees the same items and finishes. A client's own place or move shows at once; the server re-checks the fit and, if it no longer fits (another player was faster), the item goes back and <strong>On Change Refused</strong> says why.</li>
+<li><strong>Per-player undo.</strong> Each player's Ctrl+Z undoes only that player's own changes.</li>
+<li><strong>Late join.</strong> Players who join later get the full room.</li>
+<li><strong>Local per player:</strong> hologram, hover, guides, the catalog, favourites and recent items, photo mode.</li>
+<li><strong>Shared:</strong> the wallet, unlocks, Max Items, Sandbox (the server's settings count).</li>
+<li><strong>Save / Load</strong> run on the server (save files live there).</li>
+<li><strong>RD Build Camera &gt; Build Camera For Every Player</strong> gives each joining player their own build camera.</li>
+</ul>
+<hr />
+<h2 id="theming-the-catalog-bar">Theming the catalog bar</h2>
+<p>Make a Widget Blueprint whose parent is <strong>RD Catalog Widget</strong>, pick it in <strong>7 Interface &gt; Catalog Widget Class</strong>, and set its Class Defaults:</p>
+<table>
+<thead>
+<tr>
+<th>Theme setting</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Panel Color · Tile Color · Card Backdrop Color</td>
+<td>Tray, cards / tabs / search box, the soft backdrop behind each picture</td>
+</tr>
+<tr>
+<td>Accent Color · Text Color · Error Color</td>
+<td>Selected / hover / prices / star · labels · refusal toast and unaffordable prices</td>
+</tr>
+<tr>
+<td>Icon Size · Font Scale · Corner Radius</td>
+<td>Card size · every text and icon size · rounded corners (0 = square)</td>
+</tr>
+<tr>
+<td>Font</td>
+<td>Typefaces named "Regular" and "Bold" (default: Nunito)</td>
+</tr>
+<tr>
+<td>Icons · Category Icons · Panel Shadow</td>
+<td>Icons of the fixed tabs and buttons · category icons by keyword · the shadow under the tray</td>
+</tr>
+<tr>
+<td>Help Text · Show Furnish Buttons · Show Search · Show Quick Tabs · Show Save Load</td>
+<td>Key hint line · which parts of the bar show</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Your own layout:</strong> add your own widgets to the Widget Blueprint and name the panels the bar should fill: <code>CategoryBox</code>, <code>ItemBox</code>, <code>VariantBox</code>, <code>StatusText</code>, <code>HintText</code>, <code>FurnishBox</code>, <code>TimeBox</code>, <code>SaveBox</code>, <code>SearchBox</code>, <code>QuickBox</code>, <code>FilterBox</code>, <code>CountText</code>, <code>MoneyText</code> (all optional). <strong>Apply Theme</strong> re-applies the theme at runtime (for a settings menu). Or turn <strong>Show Catalog UI</strong> off and drive everything from your own UI with the Blueprint nodes.</p>
+<hr />
+<h2 id="faq">FAQ</h2>
+<p><strong>Do I need to write code?</strong> No. Everything is set up in the Details panel; Blueprint is optional (money, unlocks, your own UI).</p>
+<p><strong>Can players build walls or rooms?</strong> No. Room Decorator decorates rooms that already exist in your level: it places, paints, furnishes and restyles. Use the included room shell kit or your own walls.</p>
+<p><strong>Gamepad or VR?</strong> Not included. The built-in controls are mouse and keyboard, and the catalog bar is a mouse UI. Every key field accepts any Unreal key, and <strong>Set Aim Override</strong> plus the Blueprint nodes let you wire your own gamepad or VR input.</p>
+<p><strong>Does it work with my furniture?</strong> Yes: any Static Mesh with simple collision. Use <strong>Add From Folder</strong> (<a href="#your-own-meshes">Your own meshes</a>).</p>
+<p><strong>Multiplayer?</strong> Yes, server-authoritative with per-player undo and late join (<a href="#multiplayer">Multiplayer</a>).</p>
+<p><strong>Which engines and platforms?</strong> Unreal Engine 5.3 to 5.8, Windows.</p>
+<p><strong>Do I need Lumen?</strong> No. The demo apartment is lit for Lumen; without it everything works with flatter indoor light.</p>
+<p><strong>Can I use my own save system?</strong> Yes: <strong>Get Placed Items</strong> and <strong>Get Applied Finishes</strong> return the room as records; <strong>Place Item</strong>, <strong>Apply Finish</strong> and <strong>Clear Layout</strong> rebuild it.</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No catalog bar</td>
+<td>Pick a <strong>Catalog</strong> under 1 Catalog; check <strong>7 Interface &gt; Show Catalog UI</strong></td>
+</tr>
+<tr>
+<td>"Nothing to place on" everywhere</td>
+<td>Floors and walls need collision on the <strong>Visibility</strong> channel; check <strong>2 Placement &gt; Max Place Distance</strong></td>
+</tr>
+<tr>
+<td>A sofa faces the wall or a picture hangs sideways</td>
+<td>Set the item's <strong>Mesh Front</strong>, then <strong>Generate Icons</strong></td>
+</tr>
+<tr>
+<td>One model became several items</td>
+<td>Re-import with <strong>Combine Static Meshes</strong>, then <strong>Refresh Items</strong></td>
+</tr>
+<tr>
+<td>Colour swatches change nothing</td>
+<td>The material has no colour parameter: press <strong>Make Parts Tintable</strong></td>
+</tr>
+<tr>
+<td>No Paint &amp; Floors tab / painting does nothing</td>
+<td>Press <strong>Add Default Finishes</strong>; the surface needs a material slot named <strong>Paint</strong> / <strong>Floor</strong> / <strong>Ceiling</strong> (9 Finishes)</td>
+</tr>
+<tr>
+<td>Auto Furnish blocks a door</td>
+<td>Tag the door <strong>RD.Opening</strong> (flush doors are not found by themselves)</td>
+</tr>
+<tr>
+<td>Walls do not cut away</td>
+<td>Tag them <strong>RD.Cutaway</strong> / ceilings <strong>RD.Ceiling</strong>; walls spawned at runtime: <strong>Refresh Cutaway</strong> on the build camera</td>
+</tr>
+<tr>
+<td>A lamp's bulb keeps glowing when switched off</td>
+<td>Its material needs a parameter whose name contains "Emissive" or "Glow" (<strong>14 Show &gt; Lamp Glow Words</strong>)</td>
+</tr>
+<tr>
+<td>Restyle changes nothing</td>
+<td>Items need a <strong>Style</strong>, and a sibling with the same <strong>Style Group</strong> in the other style</td>
+</tr>
+</tbody>
+</table>
+<p>Still stuck: <strong><a href="https://go.josephs-assets.workers.dev/rd-support/docs">support request</a></strong> with your engine version, what you did and the Output Log lines.</p>
+<hr />
+<h2 id="settings-reference">Settings reference</h2>
+<p>Generated from the plugin's headers: every setting with its default and tooltip, in the order of the Details panel.</p>
+<!-- SETTINGS:BEGIN -->
+<h3 id="rd-decor-control">RD Decor Control</h3>
+<p><strong>1 Catalog</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catalog</td>
+<td>-</td>
+<td>Items players can place.</td>
+</tr>
+<tr>
+<td>Preload Catalog</td>
+<td>on</td>
+<td>Load every catalog mesh in the background when play starts, so the first placement or Auto Furnish does not stall. Turn off for very large catalogs.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2 Placement</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aim Mode</td>
+<td>Mouse Cursor</td>
+<td>Where the placement ray comes from.</td>
+</tr>
+<tr>
+<td>Rotation Step</td>
+<td>45</td>
+<td>Degrees per rotate key press.</td>
+</tr>
+<tr>
+<td>Scale Step</td>
+<td>0.1</td>
+<td>Scale change per scale key press.</td>
+</tr>
+<tr>
+<td>Max Place Distance</td>
+<td>2500</td>
+<td>Farthest point the player can place at, counted from the player (the build camera's focus), so a zoomed-out camera reaches as far as a close one.</td>
+</tr>
+<tr>
+<td>Wheel Rotates</td>
+<td>on</td>
+<td>Mouse wheel turns the item while placing (the build camera zooms otherwise).</td>
+</tr>
+<tr>
+<td>Wheel Rotation Step</td>
+<td>15</td>
+<td>Degrees per mouse-wheel notch.</td>
+</tr>
+<tr>
+<td>Shift Keeps Placing</td>
+<td>on</td>
+<td>Hold Shift while placing to keep placing the same item.</td>
+</tr>
+<tr>
+<td>Keep Turn For Next Item</td>
+<td>on</td>
+<td>A new item starts with the turn of the item placed or moved before it, so pieces placed in a row face the same way. Off: every other item starts unturned (0°); the same item placed again (Shift) still keeps its turn.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3 Snapping</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Align Distance</td>
+<td>50</td>
+<td>Edges and centers closer than this line up with nearby items.</td>
+</tr>
+<tr>
+<td>Wall Snap Distance</td>
+<td>25</td>
+<td>"Back To Wall" items closer than this to a wall turn and push flush against it.</td>
+</tr>
+<tr>
+<td>Neighbor Search Radius</td>
+<td>800</td>
+<td>Only items within this radius are considered for alignment.</td>
+</tr>
+<tr>
+<td>Max Neighbors</td>
+<td>8</td>
+<td>At most this many nearby items are considered for alignment.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4 Fit Check</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fit Tolerance</td>
+<td>1</td>
+<td>Items may touch walls and each other by this much without turning red.</td>
+</tr>
+<tr>
+<td>Pawns Block</td>
+<td>on</td>
+<td>Characters (the player) block placement.</td>
+</tr>
+<tr>
+<td>Preview Material</td>
+<td>-</td>
+<td>Ghost material, drawn over the item while it is placed or moved. Needs a vector parameter named "Color" (rgb = tint, a = strength). M_RD_Ghost: a hologram (faint fill, fresnel rim, slow scan band; Fill, RimStrength, ScanPeriod, ScanSpeed, ScanStrength). Empty = the item keeps its own materials while previewed.</td>
+</tr>
+<tr>
+<td>Valid Color</td>
+<td>RGBA 0.25, 0.7, 1, 0.45</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Invalid Color</td>
+<td>RGBA 1, 0.22, 0.12, 0.45</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Allow Overlap</td>
+<td>off</td>
+<td>Sandbox: items may overlap other placed items (walls, floors and the surface rules still count). Sandbox Key toggles it. Multiplayer: the server's setting counts for everyone (replicated); only the host's key changes it.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>5 Input</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use Built In Input</td>
+<td>on</td>
+<td>Turn off to drive everything from your own input with the Blueprint nodes.</td>
+</tr>
+<tr>
+<td>Place Key</td>
+<td>Left Mouse Button</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Cancel Key</td>
+<td>Right Mouse Button</td>
+<td>A mouse button cancels on a click; dragging with it is left to the camera.</td>
+</tr>
+<tr>
+<td>Rotate Left Key</td>
+<td>Q</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Rotate Right Key</td>
+<td>E</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Scale Down Key</td>
+<td>Left Bracket</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Scale Up Key</td>
+<td>Right Bracket</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Next Variant Key</td>
+<td>V</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Delete Key</td>
+<td>Delete</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Undo Key</td>
+<td>Z</td>
+<td>Ctrl + this key undoes, Ctrl + Shift + this key redoes.</td>
+</tr>
+<tr>
+<td>Redo Key</td>
+<td>Y</td>
+<td>Ctrl + this key redoes.</td>
+</tr>
+<tr>
+<td>Catalog Key</td>
+<td>Tab</td>
+<td>Fires On Catalog Toggle (the catalog widget opens/closes on it).</td>
+</tr>
+<tr>
+<td>Grid Key</td>
+<td>G</td>
+<td>Turns the grid on/off. Shift + this key steps through Grid Sizes.</td>
+</tr>
+<tr>
+<td>Rotation Step Key</td>
+<td>R</td>
+<td>Steps Rotation Step through Rotation Steps (Shift: backwards).</td>
+</tr>
+<tr>
+<td>Height Up Key</td>
+<td>Page Up</td>
+<td>Raise the item being placed by Height Step (Ctrl + mouse wheel does the same).</td>
+</tr>
+<tr>
+<td>Height Down Key</td>
+<td>Page Down</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Mirror Key</td>
+<td>M</td>
+<td>Mirrors the item being placed (left/right).</td>
+</tr>
+<tr>
+<td>Sandbox Key</td>
+<td>O</td>
+<td>Turns Sandbox (Allow Overlap) on/off.</td>
+</tr>
+<tr>
+<td>Free Placement Key</td>
+<td>Left Alt</td>
+<td>Hold for free placement: off the grid and 1 degree turns (either Alt key).</td>
+</tr>
+<tr>
+<td>Eyedropper Key</td>
+<td>I</td>
+<td>Eyedropper: over a placed item, start placing the same item with its color and part choices; over a painted wall, floor or ceiling, start painting with that finish.</td>
+</tr>
+<tr>
+<td>Lock Key</td>
+<td>L</td>
+<td>Locks / unlocks the hovered placed item (needs Players Can Lock in 12 Rules).</td>
+</tr>
+<tr>
+<td>Duplicate Key</td>
+<td>D</td>
+<td>Ctrl + this key starts placing a copy of the hovered item (or the one selected item): same variant, parts, height and mirror. Ctrl + click adds/removes the hovered item to the selection; with 2+ selected, a click on one picks the group up (offsets kept), Rotate Left/Right Key turns the group around its centre, Delete Key removes it, Cancel Key clears it.</td>
+</tr>
+<tr>
+<td>Lamp Key</td>
+<td>T</td>
+<td>Switches the hovered lamp (a placed item with light components) on/off (needs Players Can Switch Lamps in 14 Show).</td>
+</tr>
+<tr>
+<td>Photo Mode Key</td>
+<td>P</td>
+<td>Enters / leaves photo mode (Escape leaves too).</td>
+</tr>
+<tr>
+<td>Photo Take Key</td>
+<td>Space Bar</td>
+<td>In photo mode: takes the photo.</td>
+</tr>
+<tr>
+<td>Photo Zoom In Key</td>
+<td>Equals</td>
+<td>In photo mode: narrower field of view (zoom in) by Photo Field Of View Step.</td>
+</tr>
+<tr>
+<td>Photo Zoom Out Key</td>
+<td>Hyphen</td>
+<td>In photo mode: wider field of view.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>6 Save &amp; Undo</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save Slot</td>
+<td>RoomLayout</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Load On Begin Play</td>
+<td>off</td>
+<td>Load Save Slot when play starts (if it exists).</td>
+</tr>
+<tr>
+<td>Max Undo Steps</td>
+<td>100</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Player Save Slot</td>
+<td>RoomDecorPlayer</td>
+<td>Slot for this player's favourites and recent items (kept on each player's own machine, also in multiplayer). Empty = not saved (they last one session).</td>
+</tr>
+<tr>
+<td>Max Recent Items</td>
+<td>8</td>
+<td>Length of the catalog's Recent tab.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>7 Interface</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Show Catalog UI</td>
+<td>on</td>
+<td>Shows the catalog bar at the bottom of the screen. Catalog Key (Tab) opens and closes it.</td>
+</tr>
+<tr>
+<td>Catalog Widget Class</td>
+<td>-</td>
+<td>Catalog widget. To restyle it, make a Widget Blueprint whose parent is RD Catalog Widget and pick it here.</td>
+</tr>
+<tr>
+<td>Catalog Starts Open</td>
+<td>on</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Highlight Hovered</td>
+<td>on</td>
+<td>The placed item under the aim gets an outline so players see what a click would pick up.</td>
+</tr>
+<tr>
+<td>Hover Color</td>
+<td>RGBA 0.7, 0.88, 1, 0.45</td>
+<td>Outline color (a = strength). The placed item in the way of a red preview gets Invalid Color the same way.</td>
+</tr>
+<tr>
+<td>Select Color</td>
+<td>RGBA 0.35, 0.7, 1, 0.28</td>
+<td>Outline of selected items (Ctrl + click), drawn with Hover Material like the hover outline (a = strength; M_RD_Hover draws the outline at a x 2, so 0.28 stays see-through on open shelves).</td>
+</tr>
+<tr>
+<td>Hover Material</td>
+<td>-</td>
+<td>Overlay material for the hovered item and the blocker. Needs a vector parameter named "Color". M_RD_Hover: a screen-constant outline (Thickness, pixels) with a faint fill; no custom depth or post process needed. Empty = a faint tint with Preview Material.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>8 Feel</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preview Smoothing</td>
+<td>18</td>
+<td>How fast the ghost glides to its spot. 0 = it jumps.</td>
+</tr>
+<tr>
+<td>Animate Placement</td>
+<td>on</td>
+<td>Placed and moved items drop in with a small bounce and a ring on the surface they land on.</td>
+</tr>
+<tr>
+<td>Place Anim Time</td>
+<td>0.3</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Ring Material</td>
+<td>-</td>
+<td>Thin ring drawn where a floor, on-furniture or wall item lands (none for ceiling items), from 1x to 1.2x its footprint. Needs "Color" and "Opacity" parameters. Empty = no ring.</td>
+</tr>
+<tr>
+<td>Show Guides</td>
+<td>on</td>
+<td>Lines along the edges and centers the preview lined up with.</td>
+</tr>
+<tr>
+<td>Guide Color</td>
+<td>RGBA 0.35, 0.85, 1, 1</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Highlight Blocker</td>
+<td>on</td>
+<td>While the preview is red, the placed item in the way glows in Invalid Color.</td>
+</tr>
+<tr>
+<td>Place Sound</td>
+<td>-</td>
+<td>Played when an item lands (placed or moved).</td>
+</tr>
+<tr>
+<td>Pick Up Sound</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Rotate Sound</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Blocked Sound</td>
+<td>-</td>
+<td>Played when a click can't place (red preview).</td>
+</tr>
+<tr>
+<td>Remove Sound</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Paint Sound</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Sound Volume</td>
+<td>0.8</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Show Distances</td>
+<td>on</td>
+<td>While placing: the gap to the nearest wall or placed item on each side (room axes; along the wall and up/down for wall items), as measured lines with a "42 cm" label drawn by the catalog widget. Read them with Get Distance Guides.</td>
+</tr>
+<tr>
+<td>Distance Range</td>
+<td>150</td>
+<td>Gaps longer than this are not shown.</td>
+</tr>
+<tr>
+<td>Distance Color</td>
+<td>RGBA 0.85, 0.94, 1, 1</td>
+<td>Color of the distance lines and labels.</td>
+</tr>
+<tr>
+<td>Floor Place FX</td>
+<td>-</td>
+<td>Played (on this machine only) where a floor or on-furniture item lands, sized by its footprint. Empty = none.</td>
+</tr>
+<tr>
+<td>Wall Place FX</td>
+<td>-</td>
+<td>Played (on this machine only) where a wall item lands. Ceiling items get no FX (they hang among lamps). Empty = none.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>9 Finishes</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wall Slot</td>
+<td>Paint</td>
+<td>Wall finishes go on the material slot of this name (the clicked wall only has to have it; other slots stay).</td>
+</tr>
+<tr>
+<td>Floor Slot</td>
+<td>Floor</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Ceiling Slot</td>
+<td>Ceiling</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Animate Finishes</td>
+<td>on</td>
+<td>Finishes spread like paint: hovering shows a swatch under the cursor, a click floods the surface from there and the matching surfaces (Shift) follow by distance. Only for finishes whose material is an instance of Finish Base Material; others swap at once. State, undo and saving are instant either way: only the look animates.</td>
+</tr>
+<tr>
+<td>Finish Base Material</td>
+<td>-</td>
+<td>Parent material of the finishes that can animate (M_RD_Finish: make your finishes instances of it).</td>
+</tr>
+<tr>
+<td>Finish Wave Material</td>
+<td>-</td>
+<td>Masked twin of Finish Base Material with WaveOrigin and WaveRadius parameters (M_RD_FinishWave).</td>
+</tr>
+<tr>
+<td>Finish Wave Speed</td>
+<td>500</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Finish Swatch Radius</td>
+<td>35</td>
+<td>Size of the swatch shown under the cursor before the click.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>10 Auto Furnish</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Furnish Stagger</td>
+<td>0.08</td>
+<td>Seconds between items landing when Auto Furnish fills a room.</td>
+</tr>
+<tr>
+<td>Furnish Gap</td>
+<td>40</td>
+<td>Space between the anchor, the piece in front of it and the pieces beside it.</td>
+</tr>
+<tr>
+<td>Door Clearance</td>
+<td>100</td>
+<td>Kept free in front of doors.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>11 Grid &amp; Precision</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grid Enabled</td>
+<td>off</td>
+<td>Grid placement: floor, on-top and ceiling items snap their footprint center to the grid in the room's axes (the room the item is in, from its walls; world axes outside rooms), wall items snap along the wall and in height. The grid shows on the surface under the preview. Grid Key (G) toggles it, Shift+G steps Grid Sizes; hold Free Placement Key (Alt) to place off the grid. The grid replaces lining up with neighbours; Back To Wall still pushes flush against the wall. Auto Furnish ignores it.</td>
+</tr>
+<tr>
+<td>Grid Size</td>
+<td>25</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Grid Material</td>
+<td>-</td>
+<td>Grid shown under the preview: a plane with this material (M_RD_Grid: GridOrigin, AxisU, AxisV, Center, GridSize, Radius, LineWidth, Color, Opacity). Empty = thin guide lines instead.</td>
+</tr>
+<tr>
+<td>Grid Sizes</td>
+<td>-</td>
+<td>Sizes Shift + Grid Key steps through.</td>
+</tr>
+<tr>
+<td>Rotation Steps</td>
+<td>-</td>
+<td>Turn steps Rotation Step Key (R) steps through (Rotation Step in 2 Placement is the one in use).</td>
+</tr>
+<tr>
+<td>Height Step</td>
+<td>5</td>
+<td>Height Up/Down step. Wall items slide up/down the wall, ceiling items hang lower (down to Max Hang Drop); floor and on-top items lift only in Sandbox. The offset is saved with the item and the fit check applies.</td>
+</tr>
+<tr>
+<td>Max Hang Drop</td>
+<td>150</td>
+<td>How far below the ceiling a ceiling item may hang (and how high a floor item may float in Sandbox).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>12 Rules</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Players Can Lock</td>
+<td>on</td>
+<td>Players lock and unlock the hovered item with Lock Key. Set Item Locked works either way.</td>
+</tr>
+<tr>
+<td>Lock Pre Furnished</td>
+<td>off</td>
+<td>Every RD Placed Item put in the level in the editor starts locked (players decorate around them).</td>
+</tr>
+<tr>
+<td>Max Items</td>
+<td>0</td>
+<td>Most items the room may hold (the catalog bar shows "12 / 50"). 0 = no limit. Each catalog item can also have a Max Count. Multiplayer: the server's value counts (replicated).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>13 Economy</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Budget</td>
+<td>-1</td>
+<td>Starting money of the room's wallet (one wallet, shared by every player). -1 = no money: prices are ignored and hidden. Placing costs the catalog item's Price, removing pays back Price x Refund Ratio, Restyle charges the price difference, undo pays back / charges exactly what that change did. Server-side; Money replicates and is saved with the layout.</td>
+</tr>
+<tr>
+<td>Refund Ratio</td>
+<td>1</td>
+<td>Share of the Price paid back when an item is removed (1 = all of it).</td>
+</tr>
+<tr>
+<td>Currency Symbol</td>
+<td>$</td>
+<td>Written before amounts in the catalog ("$120").</td>
+</tr>
+</tbody>
+</table>
+<p><strong>14 Show</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Players Can Switch Lamps</td>
+<td>on</td>
+<td>Players switch the hovered lamp with Lamp Key (T). Set Lamp On works either way. A lamp is any placed item whose actor has light components: off = every light at intensity 0 and every material parameter whose name contains one of Lamp Glow Words at 0 / black (the bulb and shade stop glowing); on = the actor's own values.</td>
+</tr>
+<tr>
+<td>Lamp Glow Words</td>
+<td>Emissive, Glow</td>
+<td>Material parameters (scalar or vector) whose name contains one of these words follow the lamp switch: off = 0 / black, on = the material's own value. To make your own lamp's glowing parts switchable, put a Scalar Parameter named e.g. "EmissiveStrength" (default 1) and Multiply it into the bulb material's Emissive Color (glTF / Interchange imports already have "EmissiveStrength" / "EmissiveFactor"). The lights themselves (any Light Component on the actor) need nothing.</td>
+</tr>
+<tr>
+<td>Photo Folder</td>
+<td>RoomDecor</td>
+<td>Photos go to Saved/Screenshots/<this folder>/<date-time>.png (the viewport's size, no interface).</td>
+</tr>
+<tr>
+<td>Photo Min Field Of View</td>
+<td>20</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Photo Max Field Of View</td>
+<td>100</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Photo Field Of View Step</td>
+<td>5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Photo Depth Of Field</td>
+<td>on</td>
+<td>In photo mode the view camera focuses on what is in the middle of the screen with a soft depth of field.</td>
+</tr>
+<tr>
+<td>Photo F Stop</td>
+<td>4</td>
+<td>Aperture of the photo depth of field (lower = softer background).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-catalog-catalog-level-settings">RD Catalog (catalog-level settings)</h3>
+<p><strong>Catalog</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Items</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Finishes</td>
+<td>-</td>
+<td>Wall paints and floor coverings (catalog tabs of their own).</td>
+</tr>
+<tr>
+<td>Finish Tab Name</td>
+<td>-</td>
+<td>One tab for all finishes: when set (e.g. "Paint &amp; Floors"), every finish category shares this tab and becomes a filter chip inside it (Wall Paint, Ceiling Paint, Flooring). Empty = one tab per finish category.</td>
+</tr>
+<tr>
+<td>Room Sets</td>
+<td>-</td>
+<td>Item groups for Auto Furnish (one catalog button each). Empty = every item that has an Auto Role, once.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Icons</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Icon Resolution</td>
+<td>256</td>
+<td>Pixel size of icons made by Generate Icons.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Add From Folder</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source Folder</td>
+<td>-</td>
+<td>Content folder Add From Folder reads, sub-folders included (e.g. Content/Furniture). Editor only, never packaged.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-catalog-widget-class-defaults-of-your-widget-blueprint">RD Catalog Widget (Class Defaults of your Widget Blueprint)</h3>
+<p><strong>Theme</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Panel Color</td>
+<td>RGBA 0.939, 0.896, 0.823, 0.96</td>
+<td>Background of the catalog panel (the stock look: warm oat tray).</td>
+</tr>
+<tr>
+<td>Tile Color</td>
+<td>RGBA 1, 0.982, 0.947, 1</td>
+<td>Background of cards, tabs, badges, the toast and the search box.</td>
+</tr>
+<tr>
+<td>Card Backdrop Color</td>
+<td>RGBA 0.839, 0.776, 0.672, 0.55</td>
+<td>Soft backdrop behind each card's picture.</td>
+</tr>
+<tr>
+<td>Accent Color</td>
+<td>RGBA 0.604, 0.156, 0.072, 1</td>
+<td>Selected tab / card / swatch, hover, prices, the star of favourites, icons of the wallet and the clock.</td>
+</tr>
+<tr>
+<td>Text Color</td>
+<td>RGBA 0.065, 0.04, 0.027, 1</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Error Color</td>
+<td>RGBA 0.578, 0.048, 0.032, 1</td>
+<td>Status toast while the item can't go where it is aimed, a price the wallet can't pay.</td>
+</tr>
+<tr>
+<td>Icon Size</td>
+<td>96</td>
+<td>Card size: the picture's side in pixels (the name wraps to this width).</td>
+</tr>
+<tr>
+<td>Font Scale</td>
+<td>1</td>
+<td>Multiplies every text size (tabs, cards, status, search 10 at 1.0), icon sizes and the search box width.</td>
+</tr>
+<tr>
+<td>Corner Radius</td>
+<td>12</td>
+<td>Corner radius of cards, tabs and the search box in pixels (the panel's is 6 more). 0 = square.</td>
+</tr>
+<tr>
+<td>Font</td>
+<td>-</td>
+<td>Font of every catalog text, with typefaces named "Regular" and "Bold". Empty = the built-in Nunito (SIL Open Font License).</td>
+</tr>
+<tr>
+<td>Icons</td>
+<td>-</td>
+<td>Icons of the fixed tabs and controls (white on alpha; tinted in code). Keys: Search, All, Favourites, Recent, Restyle, Furnish, Morning, Noon, Evening, Night, Wallet, Items, Default (a category no keyword matches). Stock icons: Lucide (ISC license).</td>
+</tr>
+<tr>
+<td>Category Icons</td>
+<td>-</td>
+<td>Category tab icons by keyword: a tab gets the icon of the longest keyword its name contains (case ignored), else Icons &gt; Default.</td>
+</tr>
+<tr>
+<td>Panel Shadow</td>
+<td>-</td>
+<td>Soft shadow under the panel (9-slice, white on alpha). Empty = no shadow.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Layout</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Help Text</td>
+<td>LMB place / pick up    RMB cancel    Q E / wheel rotate    [...</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Show Furnish Buttons</td>
+<td>on</td>
+<td>Shows an Auto Furnish button per catalog Room Set (one if there are none and items have Auto Roles).</td>
+</tr>
+<tr>
+<td>Show Search</td>
+<td>on</td>
+<td>Shows the search box (left of the tabs).</td>
+</tr>
+<tr>
+<td>Show Quick Tabs</td>
+<td>on</td>
+<td>Shows the Favourites and Recent tabs and the star on each card.</td>
+</tr>
+<tr>
+<td>Show Save Load</td>
+<td>on</td>
+<td>Shows Save and Load buttons (the control's Save Layout / Load Layout on its Save Slot). Off for games with their own save menu.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-build-camera">RD Build Camera</h3>
+<p><strong>1 Camera</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start Mode</td>
+<td>Orbit</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Decor Control</td>
+<td>-</td>
+<td>Control whose Aim Mode follows the camera. Empty = the first RD Decor Control in the level.</td>
+</tr>
+<tr>
+<td>Smoothing</td>
+<td>12</td>
+<td>Camera motion catch-up speed. Higher = snappier.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2 Build View</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pan Speed</td>
+<td>900</td>
+<td>Pan speed at the start distance; it grows and shrinks with the zoom.</td>
+</tr>
+<tr>
+<td>Orbit Sensitivity</td>
+<td>0.25</td>
+<td>Degrees per pixel while dragging with the right or middle mouse button.</td>
+</tr>
+<tr>
+<td>Start Distance</td>
+<td>1100</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Min Distance</td>
+<td>250</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Max Distance</td>
+<td>2500</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Start Pitch</td>
+<td>-50</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Min Pitch</td>
+<td>-85</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Max Pitch</td>
+<td>-12</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Cutaway Walls</td>
+<td>on</td>
+<td>Hide walls tagged RD.Cutaway while their outside faces the camera, and ceilings tagged RD.Ceiling. They keep their shadows and bounce light.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3 First Person</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eye Height</td>
+<td>165</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Walk Speed</td>
+<td>350</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Look Sensitivity</td>
+<td>0.3</td>
+<td>Degrees per mouse count.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4 Input</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use Built In Input</td>
+<td>on</td>
+<td>Turn off to drive the camera from your own input with the Blueprint nodes (Add Pan, Add Orbit, Add Zoom, Set Camera Mode).</td>
+</tr>
+<tr>
+<td>Toggle Mode Key</td>
+<td>C</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Reset Key</td>
+<td>F</td>
+<td>Build view: back to where the camera started.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>5 Multiplayer</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build Camera For Every Player</td>
+<td>on</td>
+<td>Multiplayer: every player who joins gets their own copy of this camera (the server spawns and possesses it). Off = joining players keep the Game Mode's pawn. Single player and the host are not affected.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-time-of-day">RD Time Of Day</h3>
+<p><strong>1 Time</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hours</td>
+<td>13</td>
+<td>Time now (0-24). Set it here to preview the look in the editor; in play use Set Time Of Day.</td>
+</tr>
+<tr>
+<td>Blend Time</td>
+<td>1.5</td>
+<td>Seconds a change of time takes to blend in. 0 = at once.</td>
+</tr>
+<tr>
+<td>Morning Hours</td>
+<td>8.5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Noon Hours</td>
+<td>13</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Evening Hours</td>
+<td>18.5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Night Hours</td>
+<td>22.5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Lamps On Hour</td>
+<td>18</td>
+<td>Lamps whose switch is Auto are on from this hour ...</td>
+</tr>
+<tr>
+<td>Lamps Off Hour</td>
+<td>7</td>
+<td>... until this hour.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>2 Lights</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sun</td>
+<td>-</td>
+<td>Directional light to drive. Empty = the first one in the level.</td>
+</tr>
+<tr>
+<td>Sky Light</td>
+<td>-</td>
+<td>Sky light to scale. Empty = the first one in the level (none is fine).</td>
+</tr>
+<tr>
+<td>Sky Base</td>
+<td>-1</td>
+<td>Sky Light intensity at Sky Scale 1 (the keys multiply it). Below 0: taken from the Sky Light the first time and then kept, saved with the level, because the editor preview writes the scaled intensity into the light (re-reading it would compound the scale on every save). Set it to -1 after changing the Sky Light's own intensity.</td>
+</tr>
+<tr>
+<td>Noon Sun Yaw</td>
+<td>0</td>
+<td>Compass direction of the sun at noon (the keys' Sun Yaw is added). Turn it so the noon sun comes through your windows.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3 Backdrop</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backdrops</td>
+<td>-</td>
+<td>Actors whose mesh materials are dimmed and tinted with the time (their materials' Intensity and Tint parameters). Empty = every actor tagged RD.Backdrop.</td>
+</tr>
+<tr>
+<td>Intensity Parameter</td>
+<td>Intensity</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Tint Parameter</td>
+<td>Tint</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Grounds</td>
+<td>-</td>
+<td>Ground actors whose materials' Ground Parameter is scaled by the keys' Ground Scale. Empty = every actor tagged RD.Ground.</td>
+</tr>
+<tr>
+<td>Ground Parameter</td>
+<td>Tint</td>
+<td>Ground material parameter scaled per hour: a vector (colour x Ground Scale, alpha kept) or a scalar (x Ground Scale).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>5 Exposure</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drive Exposure</td>
+<td>on</td>
+<td>Sets the auto exposure's limits per hour (Keys &gt; Exposure Min / Max EV100) through the Exposure post process component.</td>
+</tr>
+<tr>
+<td>Exposure Priority</td>
+<td>10</td>
+<td>Priority of the Exposure post process: above the level's volumes (usually 0), so it wins for the exposure limit only.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4 Keys</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keys</td>
+<td>-</td>
+<td>The look through the day, by hour (sorted when used; the day wraps from the last key to the first).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-build-zone">RD Build Zone</h3>
+<p><strong>Room Decorator</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allowed Categories</td>
+<td>-</td>
+<td>Catalog categories allowed in this zone (e.g. "Decor"). Empty = every item.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="project-settings-plugins-room-decorator">Project Settings &gt; Plugins &gt; Room Decorator</h3>
+<p><strong>Add From Folder</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guess Rules</td>
+<td>-</td>
+<td>Add From Folder: name keywords -&gt; Category, Auto Role, optional surfaces. Checked in list order at the name's last matching word, so put longer keywords first ("wall lamp" before "lamp"). A sub-folder name beats these rules as Category; assets without a match get the Source Folder's name. Reset to default brings back the stock table.</td>
+</tr>
+</tbody>
+</table>
+<!-- SETTINGS:END -->
+
+<hr />
+<h2 id="blueprint-api-reference">Blueprint API reference</h2>
+<p>Generated from the plugin's headers. Node names are what you type in the Blueprint search box. <em>Function</em> nodes have white execution pins, <em>Getter</em> nodes are pure (green), <em>Event dispatchers</em> are bound with <strong>Bind Event</strong> or the green <strong>+</strong> in the Details panel. Most nodes are called on <strong>RD Decor Control</strong>.</p>
+<!-- API:BEGIN -->
+<p><strong>146 Blueprint nodes.</strong></p>
+<h3 id="rd-decor-control-placing-painting-furnishing-rules-save-show">RD Decor Control: placing, painting, furnishing, rules, save, show</h3>
+<h4 id="rd-decor-control_1">RD Decor Control</h4>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>On Lamp Toggled</strong></td>
+<td>Event dispatcher</td>
+<td>Item Guid (Guid), Lamp (Actor (object)), b On (Boolean)</td>
+<td>-</td>
+<td>A lamp went on or off on this machine (its switch, or Auto lamps with the time of day).</td>
+</tr>
+<tr>
+<td><strong>On Photo Taken</strong></td>
+<td>Event dispatcher</td>
+<td>Path (String)</td>
+<td>-</td>
+<td>Take Photo wrote its file (Path = the PNG). Local to this player.</td>
+</tr>
+<tr>
+<td><strong>On Photo Mode Changed</strong></td>
+<td>Event dispatcher</td>
+<td>b Photo Mode (Boolean)</td>
+<td>-</td>
+<td>Photo mode started (true) or ended. Hide your own HUD here.</td>
+</tr>
+<tr>
+<td><strong>On Item Placed</strong></td>
+<td>Event dispatcher</td>
+<td>Record (RD Placed Record)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>On Money Changed</strong></td>
+<td>Event dispatcher</td>
+<td>Money (Integer), Delta (Integer)</td>
+<td>-</td>
+<td>The wallet changed (every machine; Delta = the change, e.g. -120 for a placed item).</td>
+</tr>
+<tr>
+<td><strong>On Item Removed</strong></td>
+<td>Event dispatcher</td>
+<td>Record (RD Placed Record)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>On Item Changed</strong></td>
+<td>Event dispatcher</td>
+<td>Record (RD Placed Record)</td>
+<td>-</td>
+<td>Placed item moved, rotated, scaled or recolored.</td>
+</tr>
+<tr>
+<td><strong>On Placing Changed</strong></td>
+<td>Event dispatcher</td>
+<td>b Is Placing (Boolean), Item Id (Name)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>On Preview Updated</strong></td>
+<td>Event dispatcher</td>
+<td>Result (RD Placement Result)</td>
+<td>-</td>
+<td>Every frame while placing: valid or not, and why.</td>
+</tr>
+<tr>
+<td><strong>On Catalog Toggle</strong></td>
+<td>Event dispatcher</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>On Finish Changed</strong></td>
+<td>Event dispatcher</td>
+<td>Component (Mesh Component (object)), Slot (Name), Finish Id (Name)</td>
+<td>-</td>
+<td>A surface got a finish (None = back to its own material).</td>
+</tr>
+<tr>
+<td><strong>On Change Refused</strong></td>
+<td>Event dispatcher</td>
+<td>Result (RD Placement Result)</td>
+<td>-</td>
+<td>Multiplayer, on a client: the server refused this player's place or move (it no longer fits there, e.g. another player was faster). The item goes back and the preview comes back; Result says why.</td>
+</tr>
+<tr>
+<td><strong>On Room Restyled</strong></td>
+<td>Event dispatcher</td>
+<td>Result (RD Restyle Result)</td>
+<td>-</td>
+<td>Restyle Room finished (on the machine that ran it: the server in multiplayer).</td>
+</tr>
+<tr>
+<td><strong>Start Placing</strong></td>
+<td>Function</td>
+<td>Item Id (Name)</td>
+<td>Return Value (Boolean)</td>
+<td>Starts previewing a catalog item under the aim.</td>
+</tr>
+<tr>
+<td><strong>Start Moving</strong></td>
+<td>Function</td>
+<td>Placed Item (Actor (object))</td>
+<td>Return Value (Boolean)</td>
+<td>Picks up a placed item to move it.</td>
+</tr>
+<tr>
+<td><strong>Confirm Placing</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>Places the preview if it fits. Returns false when blocked.</td>
+</tr>
+<tr>
+<td><strong>Cancel Placing</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>Drops the preview; a moved item goes back where it was.</td>
+</tr>
+<tr>
+<td><strong>Rotate Preview</strong></td>
+<td>Function</td>
+<td>Steps (Integer)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Scale Preview</strong></td>
+<td>Function</td>
+<td>Steps (Integer)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Cycle Variant</strong></td>
+<td>Function</td>
+<td>Direction (Integer)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Set Preview Variant</strong></td>
+<td>Function</td>
+<td>Variant (Integer)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Preview Variant</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Integer)</td>
+<td>Color variant the preview shows (index into the item's Variants).</td>
+</tr>
+<tr>
+<td><strong>Is Placing</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Preview Item Id</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Name)</td>
+<td>Catalog item being placed or moved (None when not placing).</td>
+</tr>
+<tr>
+<td><strong>Set Preview Part</strong></td>
+<td>Function</td>
+<td>Part (Integer), Swatch (Integer)</td>
+<td>-</td>
+<td>Picks a swatch for one of the preview item's Parts (index into the catalog item's Parts and that part's Swatches; -1 = the part's own material). The part row in the catalog calls this.</td>
+</tr>
+<tr>
+<td><strong>Get Preview Part Choices</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of Integer)</td>
+<td>Swatch per part the preview shows (see Set Preview Part).</td>
+</tr>
+<tr>
+<td><strong>Eyedropper</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>Eyedropper (Eyedropper Key): over a placed item, starts placing the same item with its color variant and part choices; over a painted surface (or one showing a catalog finish's material), starts painting with that finish. False = nothing to copy.</td>
+</tr>
+<tr>
+<td><strong>Get Preview Result</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (RD Placement Result)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Hovered Item</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Actor (object))</td>
+<td>Placed item under the aim, if any.</td>
+</tr>
+<tr>
+<td><strong>Set Catalog Open</strong></td>
+<td>Function</td>
+<td>Open (Boolean)</td>
+<td>-</td>
+<td>Opens or closes the catalog bar. With Aim Mode = Screen Center the mouse cursor shows while it is open.</td>
+</tr>
+<tr>
+<td><strong>Is Catalog Open</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Set Aim Mode</strong></td>
+<td>Function</td>
+<td>New Mode (RD Aim Mode)</td>
+<td>-</td>
+<td>Switches between cursor aiming and crosshair aiming (the RD Build Camera calls this when its mode changes).</td>
+</tr>
+<tr>
+<td><strong>Uses Mouse Wheel</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>True while the mouse wheel turns the item being placed (cameras should not zoom then).</td>
+</tr>
+<tr>
+<td><strong>Get Catalog Widget</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (RD Catalog Widget (object))</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Set Favourite</strong></td>
+<td>Function</td>
+<td>Id (Name), Favourite (Boolean)</td>
+<td>-</td>
+<td>Stars or un-stars a catalog item or finish for this player (the catalog's Favourites tab; the star on a card does the same). Local to this player's machine, saved in Player Save Slot; never replicated.</td>
+</tr>
+<tr>
+<td><strong>Is Favourite</strong></td>
+<td>Getter (pure)</td>
+<td>Id (Name)</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Favourites</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of Name)</td>
+<td>This player's starred Ids, in the order they were starred.</td>
+</tr>
+<tr>
+<td><strong>Get Recent Items</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of Name)</td>
+<td>Items this player placed last (from the catalog or the eyedropper), newest first, at most Max Recent Items. Local, saved in Player Save Slot.</td>
+</tr>
+<tr>
+<td><strong>Set Aim Override</strong></td>
+<td>Function</td>
+<td>Ray Start (Vector), Ray End (Vector)</td>
+<td>-</td>
+<td>Aim along this ray instead of the mouse/crosshair (VR, gamepad, tests). Call every frame; Clear Aim Override to stop.</td>
+</tr>
+<tr>
+<td><strong>Clear Aim Override</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Set Grid Enabled</strong></td>
+<td>Function</td>
+<td>Enabled (Boolean)</td>
+<td>-</td>
+<td>---------------------------------------------------------------- Grid &amp; precision</td>
+</tr>
+<tr>
+<td><strong>Cycle Grid Size</strong></td>
+<td>Function</td>
+<td>Direction (Integer)</td>
+<td>-</td>
+<td>Next (or previous) size in Grid Sizes.</td>
+</tr>
+<tr>
+<td><strong>Cycle Rotation Step</strong></td>
+<td>Function</td>
+<td>Direction (Integer)</td>
+<td>-</td>
+<td>Next (or previous) step in Rotation Steps.</td>
+</tr>
+<tr>
+<td><strong>Add Height Offset</strong></td>
+<td>Function</td>
+<td>Steps (Integer)</td>
+<td>-</td>
+<td>Raises (positive) or lowers the item being placed by Steps x Height Step.</td>
+</tr>
+<tr>
+<td><strong>Set Height Offset</strong></td>
+<td>Function</td>
+<td>Centimeters (Float)</td>
+<td>-</td>
+<td>Height offset of the preview in cm (see Height Step).</td>
+</tr>
+<tr>
+<td><strong>Get Height Offset</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Float)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Set Preview Mirrored</strong></td>
+<td>Function</td>
+<td>Mirrored (Boolean)</td>
+<td>-</td>
+<td>Mirrors the preview left/right (negative Y scale; saved with the item).</td>
+</tr>
+<tr>
+<td><strong>Is Preview Mirrored</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Set Allow Overlap</strong></td>
+<td>Function</td>
+<td>Allow (Boolean)</td>
+<td>-</td>
+<td>Sandbox on/off (Allow Overlap). In multiplayer only the server can change it.</td>
+</tr>
+<tr>
+<td><strong>Set Free Placement</strong></td>
+<td>Function</td>
+<td>Free (Boolean)</td>
+<td>-</td>
+<td>Same as holding the Free Placement Key (Alt): off the grid and 1 degree turns, for your own input.</td>
+</tr>
+<tr>
+<td><strong>Get Placement Mode Text</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Text)</td>
+<td>One line for a status bar: grid, turn step, height, mirror, sandbox.</td>
+</tr>
+<tr>
+<td><strong>Start Painting</strong></td>
+<td>Function</td>
+<td>Finish Id (Name)</td>
+<td>Return Value (Boolean)</td>
+<td>Paints with a catalog finish: hovering a wall/floor/ceiling previews it, clicking applies (Shift: every surface that looks the same). Cancel stops.</td>
+</tr>
+<tr>
+<td><strong>Confirm Painting</strong></td>
+<td>Function</td>
+<td>Matching (Boolean)</td>
+<td>Return Value (Boolean)</td>
+<td>Paints what the aim is on now, like a click while painting (for your own input). Matching = every surface showing the same material, like Shift+click. False when the aim is on nothing paintable.</td>
+</tr>
+<tr>
+<td><strong>Is Painting</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Paint Finish Id</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Name)</td>
+<td>Finish being painted (None when not painting).</td>
+</tr>
+<tr>
+<td><strong>Apply Finish</strong></td>
+<td>Function</td>
+<td>Component (Mesh Component (object)), Finish Id (Name), Matching (Boolean)</td>
+<td>Return Value (Boolean)</td>
+<td>Puts a catalog finish on Component's finish slot (undoable). Matching: also every other room surface whose slot looks the same.</td>
+</tr>
+<tr>
+<td><strong>Get Applied Finishes</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of RD Finish Record)</td>
+<td>Every painted surface (what Save Layout stores).</td>
+</tr>
+<tr>
+<td><strong>Auto Furnish</strong></td>
+<td>Function</td>
+<td>Room Set (Integer), Seed (Integer), Replace Existing (Boolean)</td>
+<td>Return Value (Integer)</td>
+<td>Fills the room the player stands in (or the build camera looks at) with a catalog Room Set, as one undo step. Seed -1 = a new arrangement each time. On a client the server furnishes and this returns 0; the items arrive through On Item Placed.</td>
+</tr>
+<tr>
+<td><strong>Auto Furnish At</strong></td>
+<td>Function</td>
+<td>Point In Room (Vector), Room Set (Integer), Seed (Integer), Replace Existing (Boolean)</td>
+<td>Return Value (Integer)</td>
+<td>Auto Furnish for the room around Point In Room.</td>
+</tr>
+<tr>
+<td><strong>Restyle Room</strong></td>
+<td>Function</td>
+<td>Style (Name), Point In Room (Vector)</td>
+<td>Return Value (RD Restyle Result)</td>
+<td>Restyles the room around Point In Room, as one undo step: every placed item whose Style Group has a sibling in Style is swapped for it in place (same spot, turn and color variant; the closest size first).</td>
+</tr>
+<tr>
+<td><strong>Restyle Current Room</strong></td>
+<td>Function</td>
+<td>Style (Name)</td>
+<td>Return Value (RD Restyle Result)</td>
+<td>Restyle Room for the room the player stands in (or the build camera looks at). The catalog's Restyle tab calls this.</td>
+</tr>
+<tr>
+<td><strong>Evaluate Placement</strong></td>
+<td>Function</td>
+<td>Item Id (Name), Ray Start (Vector), Ray End (Vector), Yaw (Float), Scale (Float), Ignore Actor (Actor (object))</td>
+<td>Return Value (RD Placement Result)</td>
+<td>Where would ItemId go along this ray, and does it fit? Changes nothing.</td>
+</tr>
+<tr>
+<td><strong>Check Fit</strong></td>
+<td>Function</td>
+<td>Item Id (Name), Transform (Transform), Ignore Actor (Actor (object))</td>
+<td>Return Value (RD Placement Result)</td>
+<td>Does ItemId fit at exactly this transform? Changes nothing.</td>
+</tr>
+<tr>
+<td><strong>Place Item</strong></td>
+<td>Function</td>
+<td>Item Id (Name), Transform (Transform), Variant (Integer)</td>
+<td>Return Value (Guid)</td>
+<td>Places an item at a transform (undoable). Returns the new item's Guid (invalid if ItemId is unknown). On a client the item appears once the server has placed it, under the returned Guid.</td>
+</tr>
+<tr>
+<td><strong>Remove Item</strong></td>
+<td>Function</td>
+<td>Guid (Guid)</td>
+<td>Return Value (Boolean)</td>
+<td>Removes a placed item (undoable).</td>
+</tr>
+<tr>
+<td><strong>Remove Item Actor</strong></td>
+<td>Function</td>
+<td>Placed Item (Actor (object))</td>
+<td>Return Value (Boolean)</td>
+<td>Removes the placed item this actor belongs to (undoable).</td>
+</tr>
+<tr>
+<td><strong>Modify Item</strong></td>
+<td>Function</td>
+<td>Guid (Guid), Transform (Transform), Variant (Integer)</td>
+<td>Return Value (Boolean)</td>
+<td>Moves/rotates/scales/recolors a placed item (undoable).</td>
+</tr>
+<tr>
+<td><strong>Set Item Part</strong></td>
+<td>Function</td>
+<td>Guid (Guid), Part (Integer), Swatch (Integer)</td>
+<td>Return Value (Boolean)</td>
+<td>Picks a swatch for one part of a placed item (undoable; -1 = the part's own material). False if the item has no such part/swatch.</td>
+</tr>
+<tr>
+<td><strong>Undo</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Redo</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Can Undo</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>In multiplayer: whether this player has a change of their own to undo.</td>
+</tr>
+<tr>
+<td><strong>Can Redo</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Save Layout</strong></td>
+<td>Function</td>
+<td>Slot (String)</td>
+<td>Return Value (Boolean)</td>
+<td>Saves every placed item. Empty Slot = Save Slot. On a client: the server saves to its own slot; returns true once asked.</td>
+</tr>
+<tr>
+<td><strong>Load Layout</strong></td>
+<td>Function</td>
+<td>Slot (String)</td>
+<td>Return Value (Boolean)</td>
+<td>Replaces the room with a saved layout. Empty Slot = Save Slot. Clears undo history (every player's).</td>
+</tr>
+<tr>
+<td><strong>Clear Layout</strong></td>
+<td>Function</td>
+<td>Also Locked (Boolean)</td>
+<td>-</td>
+<td>Removes every placed item that is not locked and clears undo history (every player's in multiplayer). Locked items are protected: they stay where they are (wall / floor finishes are always cleared).</td>
+</tr>
+<tr>
+<td><strong>Get Placed Items</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of RD Placed Record)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Set Item Locked</strong></td>
+<td>Function</td>
+<td>Guid (Guid), Locked (Boolean)</td>
+<td>Return Value (Boolean)</td>
+<td>Locks or unlocks a placed item (undoable; saved and replicated). A locked item can't be picked up, moved, removed, recolored or restyled, also not by Remove Item / Modify Item: unlock it first. Clear Layout keeps locked items (locked = protected);</td>
+</tr>
+<tr>
+<td><strong>Is Item Locked</strong></td>
+<td>Getter (pure)</td>
+<td>Guid (Guid)</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Duplicate Item</strong></td>
+<td>Function</td>
+<td>Guid (Guid)</td>
+<td>Return Value (Boolean)</td>
+<td>Starts placing a copy of a placed item (same variant, parts, height, mirror, turn and scale). The copy costs, counts and is checked like any new item (Item Limit, Money, build zones). What Ctrl + Duplicate Key does.</td>
+</tr>
+<tr>
+<td><strong>Set Item Selected</strong></td>
+<td>Function</td>
+<td>Guid (Guid), Selected (Boolean)</td>
+<td>-</td>
+<td>Adds an item to (or takes it out of) this player's selection (local, outlined in Select Color).</td>
+</tr>
+<tr>
+<td><strong>Clear Selection</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Selection</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of Guid)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Is Item Selected</strong></td>
+<td>Getter (pure)</td>
+<td>Guid (Guid)</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Start Group Move</strong></td>
+<td>Function</td>
+<td>Placed Item (Actor (object))</td>
+<td>Return Value (Boolean)</td>
+<td>Picks up every selected item with this one under the aim: the group follows the preview with its offsets kept, each member is fit-checked, and the drop is one undo step. Locked items stay where they are.</td>
+</tr>
+<tr>
+<td><strong>Move Items</strong></td>
+<td>Function</td>
+<td>Guids (Array of Guid), Transforms (Array of Transform)</td>
+<td>Return Value (Boolean)</td>
+<td>Moves several items at once (one undo step). Locked items are skipped; if any other one doesn't fit at its new transform (checked with the whole group laid out there), nothing moves. On a client the server checks and applies it.</td>
+</tr>
+<tr>
+<td><strong>Rotate Items</strong></td>
+<td>Function</td>
+<td>Guids (Array of Guid), Degrees (Float)</td>
+<td>Return Value (Boolean)</td>
+<td>Turns items around their common centre (Move Items rules).</td>
+</tr>
+<tr>
+<td><strong>Remove Items</strong></td>
+<td>Function</td>
+<td>Guids (Array of Guid)</td>
+<td>Return Value (Integer)</td>
+<td>Removes several items as one undo step (locked ones stay, and are never refunded); returns how many go.</td>
+</tr>
+<tr>
+<td><strong>Add Money</strong></td>
+<td>Function</td>
+<td>Amount (Integer)</td>
+<td>-</td>
+<td>Adds to the wallet (negative takes away). Server only (Money replicates); ignored without a Budget.</td>
+</tr>
+<tr>
+<td><strong>Set Money</strong></td>
+<td>Function</td>
+<td>Amount (Integer)</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Can Afford</strong></td>
+<td>Getter (pure)</td>
+<td>Cost (Integer)</td>
+<td>Return Value (Boolean)</td>
+<td>True when money is on (Budget &gt;= 0) and Money &lt; Cost is false; always true without a Budget.</td>
+</tr>
+<tr>
+<td><strong>Get Item Price</strong></td>
+<td>Getter (pure)</td>
+<td>Item Id (Name)</td>
+<td>Return Value (Integer)</td>
+<td>The catalog item's Price (0 without a Budget).</td>
+</tr>
+<tr>
+<td><strong>Uses Money</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Unlock Item</strong></td>
+<td>Function</td>
+<td>Item Id (Name)</td>
+<td>-</td>
+<td>Unlock hook: lets players place a catalog item that is Locked By Default (kept per layout: saved, replicated). Server only.</td>
+</tr>
+<tr>
+<td><strong>Lock Item</strong></td>
+<td>Function</td>
+<td>Item Id (Name)</td>
+<td>-</td>
+<td>Takes an unlock back (placed copies stay). Server only.</td>
+</tr>
+<tr>
+<td><strong>Is Item Unlocked</strong></td>
+<td>Getter (pure)</td>
+<td>Item Id (Name)</td>
+<td>Return Value (Boolean)</td>
+<td>False only for a Locked By Default item this layout has not unlocked.</td>
+</tr>
+<tr>
+<td><strong>Is In Build Area</strong></td>
+<td>Getter (pure)</td>
+<td>Item Id (Name), Transform (Transform)</td>
+<td>Return Value (Boolean)</td>
+<td>True when no RD Build Zone exists, or one holds the item at this transform and allows its category.</td>
+</tr>
+<tr>
+<td><strong>Can Place More</strong></td>
+<td>Getter (pure)</td>
+<td>Item Id (Name)</td>
+<td>Return Value (Boolean)</td>
+<td>Room for one more ItemId under Max Items and the item's Max Count? (None = any item: Max Items only.)</td>
+</tr>
+<tr>
+<td><strong>Get Item Count</strong></td>
+<td>Getter (pure)</td>
+<td>Item Id (Name)</td>
+<td>Return Value (Integer)</td>
+<td>Placed items (None) or placed items of one catalog item.</td>
+</tr>
+<tr>
+<td><strong>Set Lamp On</strong></td>
+<td>Function</td>
+<td>Guid (Guid), On (Boolean)</td>
+<td>Return Value (Boolean)</td>
+<td>Switches a lamp (a placed item whose actor has light components) on or off: saved, replicated, one undo step. Works on locked items too. On a client the server applies it (this player sees it at once). False if the item is no lamp.</td>
+</tr>
+<tr>
+<td><strong>Is Lamp On</strong></td>
+<td>Getter (pure)</td>
+<td>Guid (Guid)</td>
+<td>Return Value (Boolean)</td>
+<td>True when the lamp is lit now (its switch, or Auto in the dark hours of the RD Time Of Day; Auto without one = on).</td>
+</tr>
+<tr>
+<td><strong>Is Lamp</strong></td>
+<td>Getter (pure)</td>
+<td>Guid (Guid)</td>
+<td>Return Value (Boolean)</td>
+<td>The placed item has light components (Set Lamp On works on it).</td>
+</tr>
+<tr>
+<td><strong>Set Time Of Day</strong></td>
+<td>Function</td>
+<td>Hours (Float), Blend (Boolean)</td>
+<td>-</td>
+<td>Sets the RD Time Of Day in the level (0-24 h; Blend = over its Blend Time). Server owns it: on a client this asks the server. The catalog's time buttons call this. Does nothing without an RD Time Of Day.</td>
+</tr>
+<tr>
+<td><strong>Set Time Preset</strong></td>
+<td>Function</td>
+<td>Preset (RD Time Preset), Blend (Boolean)</td>
+<td>-</td>
+<td>Set Time Of Day with the RD Time Of Day's Morning / Noon / Evening / Night Hours.</td>
+</tr>
+<tr>
+<td><strong>Get Time Of Day</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Float)</td>
+<td>Hours of the RD Time Of Day (-1 without one).</td>
+</tr>
+<tr>
+<td><strong>Get Time Of Day Actor</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (RD Time Of Day (object))</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Enter Photo Mode</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>Photo mode (Photo Mode Key, P): hides every Room Decorator interface (catalog, ghost, grid, guides, labels, outlines) and stops placing; the build camera still orbits, pans and zooms (or walks, first person).</td>
+</tr>
+<tr>
+<td><strong>Exit Photo Mode</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Is Photo Mode</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Take Photo</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>Return Value (String)</td>
+<td>Writes the view (no interface) to Saved/Screenshots/<Photo Folder>/<date-time>.png at the viewport's size on the next frame and fires On Photo Taken. Returns that path (empty if no view).</td>
+</tr>
+<tr>
+<td><strong>Set Photo Field Of View</strong></td>
+<td>Function</td>
+<td>Degrees (Float)</td>
+<td>-</td>
+<td>Field of view of the view camera in photo mode (clamped to Photo Min/Max Field Of View).</td>
+</tr>
+<tr>
+<td><strong>Get Photo Field Of View</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Float)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Distance Guides</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of RD Distance Guide)</td>
+<td>The gaps shown around the preview right now (see Show Distances). Empty when not placing.</td>
+</tr>
+<tr>
+<td><strong>Get Status Notice</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Text)</td>
+<td>A short notice for the status line ("Locked", "Item limit reached"); empty after a few seconds.</td>
+</tr>
+<tr>
+<td><strong>Find Item Actor</strong></td>
+<td>Getter (pure)</td>
+<td>Guid (Guid)</td>
+<td>Return Value (Actor (object))</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Find Item Guid</strong></td>
+<td>Getter (pure)</td>
+<td>Placed Item (Actor (object))</td>
+<td>Return Value (Guid)</td>
+<td>Guid of the placed item this actor belongs to (invalid if none).</td>
+</tr>
+<tr>
+<td><strong>Get Last Preview Ms</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Float)</td>
+<td>Milliseconds the last preview update took (snap + fit check).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-catalog">RD Catalog</h3>
+<h4 id="rd-catalog_1">RD Catalog</h4>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Find Catalog Item</strong></td>
+<td>Getter (pure)</td>
+<td>Id (Name)</td>
+<td>Return Value (Boolean), Out Item (RD Catalog Item)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Item Ids</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of Name)</td>
+<td>All item Ids, for dropdowns.</td>
+</tr>
+<tr>
+<td><strong>Get Styles</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Array of Name)</td>
+<td>Every Style the items have, in catalog order (the catalog's Restyle tab lists these).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="catalog-bar-rd-catalog-widget">Catalog bar (RD Catalog Widget)</h3>
+<h4 id="rd-catalog-entry">RD Catalog Entry</h4>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Toggle Favourite</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>Stars or un-stars this card's item for the player (what the star in the card's corner does).</td>
+</tr>
+</tbody>
+</table>
+<h4 id="rd-catalog-widget">RD Catalog Widget</h4>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Set Control</strong></td>
+<td>Function</td>
+<td>In Control (RD Decor Control (object))</td>
+<td>-</td>
+<td>Connects to a control and lists its catalog.</td>
+</tr>
+<tr>
+<td><strong>Show Category</strong></td>
+<td>Function</td>
+<td>Category (Text)</td>
+<td>-</td>
+<td>Shows one catalog tab. Empty = all items.</td>
+</tr>
+<tr>
+<td><strong>Show Styles</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>Shows the Restyle tab: one tile per catalog style; a click restyles the room the player is in (Restyle Current Room).</td>
+</tr>
+<tr>
+<td><strong>Show Favourites</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>Shows the Favourites tab: the items and finishes this player starred.</td>
+</tr>
+<tr>
+<td><strong>Show Recent</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>Shows the Recent tab: the items this player placed last, newest first.</td>
+</tr>
+<tr>
+<td><strong>Set Search Text</strong></td>
+<td>Function</td>
+<td>Text (Text)</td>
+<td>-</td>
+<td>Filters the cards of the open tab by name, Id or category (case ignored; empty = no filter). Also fills the search box.</td>
+</tr>
+<tr>
+<td><strong>Get Search Text</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Text)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Apply Theme</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>Re-applies the Theme settings after you changed them at runtime (e.g. from a settings menu): panel, tabs, cards, search box.</td>
+</tr>
+<tr>
+<td><strong>Is Typing</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>The search box has keyboard focus (the control ignores its shortcut keys meanwhile).</td>
+</tr>
+<tr>
+<td><strong>Refresh Cards</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>Rebuilds the item cards (prices or unlocks changed; the control calls it on Unlock Item / Lock Item).</td>
+</tr>
+<tr>
+<td><strong>Get Tab Fit Level</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Integer)</td>
+<td>How the tab row fits its width: 0 icon + label, 1 short labels, 2 icons only (names in tooltips), 3 icons wrapped onto more rows. No tab is ever hidden behind a scroll; the open tab always shows its label.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-build-camera_1">RD Build Camera</h3>
+<h4 id="rd-build-camera_2">RD Build Camera</h4>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Set Camera Mode</strong></td>
+<td>Function</td>
+<td>Mode (RD Camera Mode)</td>
+<td>-</td>
+<td>---------------------------------------------------------------- Blueprint API</td>
+</tr>
+<tr>
+<td><strong>Get Camera Mode</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (RD Camera Mode)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Focus On</strong></td>
+<td>Function</td>
+<td>Location (Vector)</td>
+<td>-</td>
+<td>Build view: move the camera's focus point (on the floor) here.</td>
+</tr>
+<tr>
+<td><strong>Get Focus Point</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Vector)</td>
+<td>Build view: point the camera looks at. First person: the feet.</td>
+</tr>
+<tr>
+<td><strong>Add Pan</strong></td>
+<td>Function</td>
+<td>Centimeters (Vector 2D)</td>
+<td>-</td>
+<td>Build view: slide the focus by this much (X forward, Y right, relative to the view).</td>
+</tr>
+<tr>
+<td><strong>Add Orbit</strong></td>
+<td>Function</td>
+<td>Degrees (Vector 2D)</td>
+<td>-</td>
+<td>Build view: turn (X = yaw) and tilt (Y = pitch) by degrees. First person: look.</td>
+</tr>
+<tr>
+<td><strong>Add Zoom</strong></td>
+<td>Function</td>
+<td>Steps (Float)</td>
+<td>-</td>
+<td>Build view: zoom in (positive) or out (negative) by mouse-wheel steps.</td>
+</tr>
+<tr>
+<td><strong>Refresh Cutaway</strong></td>
+<td>Function</td>
+<td>-</td>
+<td>-</td>
+<td>Picks up walls/ceilings tagged RD.Cutaway / RD.Ceiling again (after spawning new ones).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-time-of-day_1">RD Time Of Day</h3>
+<h4 id="rd-time-of-day_2">RD Time Of Day</h4>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Set Hours</strong></td>
+<td>Function</td>
+<td>New Hours (Float), Blend (Boolean)</td>
+<td>-</td>
+<td>Server (or single player): sets the time; Blend = over Blend Time. On a client use RD Decor Control &gt; Set Time Of Day.</td>
+</tr>
+<tr>
+<td><strong>Get Preset Hours</strong></td>
+<td>Getter (pure)</td>
+<td>Preset (RD Time Preset)</td>
+<td>Return Value (Float)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Evaluate</strong></td>
+<td>Getter (pure)</td>
+<td>At Hours (Float)</td>
+<td>Return Value (RD Time Key)</td>
+<td>The keys' look at an hour (what the time blends to).</td>
+</tr>
+<tr>
+<td><strong>Is Dark</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>True in the lamps' dark hours (Lamps On Hour .. Lamps Off Hour) at Hours.</td>
+</tr>
+<tr>
+<td><strong>Is Blending</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>Get Sun Pitch</strong></td>
+<td>Getter (pure)</td>
+<td>-</td>
+<td>Return Value (Float)</td>
+<td>Pitch of the driven light now (blends included).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rd-build-zone_1">RD Build Zone</h3>
+<h4 id="rd-build-zone_2">RD Build Zone</h4>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Allows Category</strong></td>
+<td>Getter (pure)</td>
+<td>Category (Text)</td>
+<td>Return Value (Boolean)</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<!-- API:END -->
+
+<hr />
+<h2 id="whats-included-credits">What's included, credits</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code</td>
+<td>One runtime C++ module (<code>RoomDecorator</code>), Win64; depends on the engine's Niagara plugin</td>
+</tr>
+<tr>
+<td>Furniture</td>
+<td>The cozy set: 38 catalog pieces (5 of them lamps) in Cottage and Modern styles, with part colours and room sets for Auto Furnish (<code>Demo/Cozy</code>, catalog <code>DA_RD_Cozy</code>)</td>
+</tr>
+<tr>
+<td>Finishes</td>
+<td>11 in the demo catalog; the default set for your catalogs in <code>Finishes/DA_RD_DefaultFinishes</code></td>
+</tr>
+<tr>
+<td>Room and garden</td>
+<td>Room shell kit (walls, doors, windows, floor, ceiling) and garden pieces</td>
+</tr>
+<tr>
+<td>Demo map</td>
+<td><code>/RoomDecorator/Demo/Maps/RD_CozyApartment</code></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Plugin content about 318 MB, most of it the demo</td>
+</tr>
+</tbody>
+</table>
+<p>Credits: catalog font <strong>Nunito</strong> (SIL Open Font License), icons <strong>Lucide</strong> (ISC license), CC0 scan textures. License texts: <code>Plugins/RoomDecorator/Docs/ThirdParty/</code>.</p>
+<p>Room Decorator by Joseph's · <a href="https://go.josephs-assets.workers.dev/rd-support/docs">support</a> · <a href="https://josephs-assets.github.io/RoomDecorator/">documentation</a></p>
+<p style="color:#9a8f86;font-size:.9em;margin-top:3em">Documentation by Joseph's.</p></main></body></html>
