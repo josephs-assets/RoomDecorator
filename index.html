@@ -54,7 +54,7 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 <ol start="3">
 <li><strong>Press Play.</strong> The catalog bar opens at the bottom. Click a card, move the mouse over the floor, click to place. Right-click cancels.</li>
 </ol>
-<p><img alt="The demo apartment at Play: catalog bar open on All" src="img/demo_overview.jpg" /></p>
+<p><img alt="Choosing a Cottage Armchair in the current catalog" src="img/CurrentCatalog.png" /></p><p><em>This is the current interface. Earlier gameplay captures below illustrate how the tools work. Finishes, icons and type may differ.</em></p>
 <p><em>The demo: a furnished apartment (living room, bedroom, dining nook) in a garden, with the cozy furniture set, day to night and lamps.</em></p>
 <p>Then try these in the demo: the <strong>Paint &amp; Floors</strong> tab, the <strong>Auto Furnish</strong> buttons under the cards, the <strong>Restyle</strong> tab (Modern / Cottage), <strong>Ctrl+Z</strong>, <strong>C</strong> for first person and <strong>P</strong> for photo mode.</p>
 <hr />
@@ -244,9 +244,9 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 </tbody>
 </table>
 <p>Items already in the catalog are never added twice. <strong>Refresh Items</strong> later removes items whose asset was deleted and adds what is new; your edits stay. Undo with Ctrl+Z.</p>
-<p>On 15 third-party CC0 scans (other artists' models, imported unmodified) the guesses were right for 15 of 15 on category, surfaces, front, Auto Role, Back To Wall and name. Placement, snapping, paint, Auto Furnish and undo then worked with no other setup; Restyle needs a Style and Style Group on the items, per-part colour needs <strong>Make Parts Tintable</strong>.</p>
-<p><img alt="Third-party CC0 scans as catalog cards and placed in a room" src="img/own_meshes_room.jpg" /></p>
-<p><em>Third-party meshes in the catalog bar and in the room, next to the included finishes.</em></p>
+<p>Check category, surface, facing and Auto Role before placing your own meshes. Set Style and Style Group for Restyle. Use <strong>Make Parts Tintable</strong> for part colors.</p>
+
+
 <h3 id="name-rules">Name rules</h3>
 <p><strong>Project Settings &gt; Plugins &gt; Room Decorator &gt; Guess Rules</strong>: keywords → Category, Auto Role and (optionally) surfaces. Checked at the name's last matching word ("light_oak_table" is a table), so put longer keywords first ("wall lamp" before "lamp"). <strong>Reset to default</strong> brings back the stock table.</p>
 <p></p>
@@ -282,8 +282,8 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 <li><strong>Parts</strong> for per-part colours (one material slot each, with swatches).</li>
 <li><strong>Actor Class</strong> for lamps: a Blueprint child of <strong>RD Placed Item</strong> with a light inside (the demo's <code>BP_Cozy_*</code> lamps).</li>
 </ul>
-<p><img alt="Auto Furnish with the third-party set" src="img/own_meshes_furnish.jpg" /></p>
-<p><em>Auto Furnish with only Auto Roles set on third-party meshes.</em></p>
+
+
 <h3 id="item-fields">Item fields</h3>
 <table>
 <thead>
@@ -354,9 +354,9 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 <p>The item follows the aim as a hologram: blue when it fits, red with a reason when it does not ("Blocked by Sofa", "Nothing to place on"). Live lines show the gap in cm to the nearest wall or item on each side. Items snap to floors, walls, ceilings and the tops of other furniture, line up with neighbours, and sofas and beds turn their back to the wall. Landing plays a small bounce, a ring and a dust puff.</p>
 <p>Settings: <strong>2 Placement</strong>, <strong>3 Snapping</strong>, <strong>4 Fit Check</strong>, <strong>8 Feel</strong>, <strong>11 Grid &amp; Precision</strong>.</p>
 <h3 id="catalog-bar">Catalog bar</h3>
-<p><img alt="Catalog with search typed and filtered cards" src="img/catalog_search.jpg" /></p>
+
 <p>Tabs per category, <strong>search</strong> as you type, a <strong>star</strong> on each card for Favourites, a <strong>Recent</strong> tab (both kept for each player between sessions), swatches and the part row while placing, Auto Furnish, Save / Load and the clock in the bottom row. On narrow screens the tabs turn into icons; no tab hides behind a scroll.</p>
-<p><img alt="Narrow window: icon tabs" src="img/catalog_narrow.jpg" /></p>
+
 <h3 id="paint-floors">Paint &amp; Floors</h3>
 <p><img alt="A paint wave rolling across the wall" src="img/paint_wave.jpg" /></p>
 <p>Pick a finish in the <strong>Paint &amp; Floors</strong> tab (chips filter Wall Paint / Ceiling Paint / Flooring). Hovering shows a swatch under the cursor; a click floods the surface with a rolling wave. <strong>Shift + click</strong> paints every surface that has the same finish. Undoable and saved. The demo has 11 finishes. Your own finishes animate when their material is an instance of <code>M_RD_Finish</code> (others swap at once). Settings: <strong>9 Finishes</strong>.</p>
@@ -507,7 +507,7 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 </tr>
 <tr>
 <td>Font</td>
-<td>Typefaces named "Regular" and "Bold" (default: Nunito)</td>
+<td>Typefaces named "Regular" and "Bold" (leave empty to use the engine style)</td>
 </tr>
 <tr>
 <td>Icons · Category Icons · Panel Shadow</td>
@@ -1432,12 +1432,12 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 <tr>
 <td>Font</td>
 <td>-</td>
-<td>Font of every catalog text, with typefaces named "Regular" and "Bold". Empty = the built-in Nunito (SIL Open Font License).</td>
+<td>Font of every catalog text, with typefaces named "Regular" and "Bold". Leave this empty for Unreal Engine’s default font.</td>
 </tr>
 <tr>
 <td>Icons</td>
 <td>-</td>
-<td>Icons of the fixed tabs and controls (white on alpha; tinted in code). Keys: Search, All, Favourites, Recent, Restyle, Furnish, Morning, Noon, Evening, Night, Wallet, Items, Default (a category no keyword matches). Stock icons: Lucide (ISC license).</td>
+<td>Icons of the fixed tabs and controls (white on alpha; tinted in code). Keys: Search, All, Favourites, Recent, Restyle, Furnish, Morning, Noon, Evening, Night, Wallet, Items, Default (a category no keyword matches). The plugin supplies a set of original icons.</td>
 </tr>
 <tr>
 <td>Category Icons</td>
@@ -3012,6 +3012,6 @@ code{background:#f1e8dc;padding:1px 5px;border-radius:5px;font-size:.9em}
 </tr>
 </tbody>
 </table>
-<p>Credits: catalog font <strong>Nunito</strong> (SIL Open Font License), icons <strong>Lucide</strong> (ISC license); CC0 scan detail and sky images from <strong>Poly Haven</strong> and <strong>ambientCG</strong>, CC0 sounds from <strong>Kenney</strong>. Full list and license texts: <code>Plugins/RoomDecorator/Source/ThirdParty/</code>.</p>
+<p>Room Decorator includes the furniture library, surface maps, sky textures, interface symbols and six placement sounds. The default interface uses the font provided by the engine.</p>
 <p>Room Decorator by Joseph's · <a href="https://go.josephs-assets.workers.dev/rd-support/docs">support</a> · <a href="https://josephs-assets.github.io/RoomDecorator/">documentation</a></p>
 <p style="color:#9a8f86;font-size:.9em;margin-top:3em">Documentation by Joseph's.</p></main></body></html>
